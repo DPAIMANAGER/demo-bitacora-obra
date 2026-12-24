@@ -97,6 +97,7 @@ tfoot td{border:0;padding-block:5px}tfoot tr:last-child td{font-weight:500;font-
 .set button{min-width:116px}.set [aria-pressed=true]{background:var(--glow);color:var(--on);border-color:var(--glow)}
 
 li .late{color:#ffb9a8}
+.acts a{color:var(--glow);text-decoration:none;margin-bottom:-8px;font-weight:500;min-height:44px;display:grid;align-items:center}
 .acts{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:0 20px}
 #noti{position:fixed;z-index:8;inset:calc(10px + env(safe-area-inset-top,0px)) 10px auto;margin:auto;max-width:460px;background:var(--ink);color:#12252a;border-radius:var(--r);padding:14px 16px 8px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px}
 #noti .ph{color:#8c3418;margin-top:2px}#noti p{grid-column:2}#noti .acts button{border:0;padding-inline:0;color:#8c3418}
@@ -168,7 +169,7 @@ dialog::backdrop{background:#071013c9}
       <div class="row"><button class="go" id="copy">Copiar para enviar</button><button id="pdf" hidden>Descargar PDF</button></div>
     </section>
   </div>
-  <div id="t-aj" hidden><section><h2>Qué puede ver cada uno</h2><p>El dueño ve solo su obra y las novedades públicas. Puedes cambiar un registro puntual al tocar Editar.</p><div id="vis"></div><button id="reset" style="justify-self:start">Reiniciar la demo</button></section></div>
+  <div id="t-aj" hidden><section><h2>Qué puede ver cada uno</h2><p>El dueño ve solo su obra y las novedades públicas. Puedes cambiar un registro puntual al tocar Editar.</p><div id="vis"></div><p>Lo que un cliente envía en el <a href="web/" id="irweb" style="color:var(--glow)">cotizador de la página web</a> llega a tu agenda.</p><button id="reset" style="justify-self:start">Reiniciar la demo</button></section></div>
 </main>
 <div id="ear" hidden><p id="heard" aria-live="polite">Te escucho</p><div id="heardp" class="prev"></div><div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 <div id="dock"><nav id="tabs" aria-label="Secciones"></nav><button id="mic" aria-label="Hablar para registrar"><i class="ph ph-microphone"></i></button></div>
@@ -188,6 +189,7 @@ const corta=s=>fecha(s,{day:'numeric',month:'short',year:'numeric'});
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const OBRAS=['Casa Los Pinos','Apartamento 502','Local Centro','Cabaña El Lago'],KEYS=['pinos','502','local','cabana'];
+Object.defineProperty(OBRAS,-1,{value:'Página web'});/* solicitudes del cotizador, sin obra todavía */
 const TIPOS={gasto:'Gasto',prestamo:'Préstamo',abono:'Abono',sobrecosto:'Sobrecosto',pendiente:'Material por llegar',tarea:'Recordatorio',nota:'Nota'};
 const ROLES={arq:'Sebastián',esp:'Esposa',due:'Dueño'};
 const OUT=['gasto','prestamo','sobrecosto'];
@@ -350,7 +352,7 @@ function dialogo(){
     ${/pendiente|nota|tarea/.test(d.tipo)?'':f('valor','Valor',`<input id="f${i}-valor" inputmode="numeric" value="${d.valor?d.valor.toLocaleString('es-CO'):''}">`)}
     ${p?f('quien','Empleado',`<input id="f${i}-quien" value="${esc(d.quien)}">`):f('que','Concepto',`<input id="f${i}-que" value="${esc(d.que)}">`,/pendiente|tarea/.test(d.tipo)?'':'full')}
     ${esG(d)?f('cat','Categoría',`<select id="f${i}-cat">${opts(Object.fromEntries(Object.keys(CATS).map(k=>[k,k])),catDe(d))}</select>`,'full'):''}
-    ${f('obra','Obra',`<select id="f${i}-obra">${opts(OBRAS,d.obra)}</select>`)}
+    ${f('obra','Obra',`<select id="f${i}-obra">${opts(d.obra<0?{...OBRAS,'-1':OBRAS[-1]}:OBRAS,d.obra)}</select>`)}
     ${/pendiente|tarea/.test(d.tipo)?f('para',d.tipo==='tarea'?'Para el':'Llega el',`<input type="date" id="f${i}-para" value="${d.para||''}">`)+f('hora','Hora, si aplica',`<input type="time" id="f${i}-hora" value="${d.hora||''}">`):f('fecha','Fecha',`<input type="date" id="f${i}-fecha" value="${d.fecha}">`)}
     ${S.rol==='arq'?f('vis','Quién lo ve',`<select id="f${i}-vis">${opts({'':`Según el tipo (${S.pub[d.tipo]?'público':'privado'})`,pub:'Público',priv:'Privado'},d.vis)}</select>`,'full'):''}
     <p class="err full" id="f${i}-err" hidden></p></fieldset>`}).join('')+
@@ -444,7 +446,7 @@ function pinta(){
   const G={};for(const x of O)if(esG(x)&&D.includes(x.fecha))G[catDe(x)]=(G[catDe(x)]||0)+x.valor;const GE=Object.entries(G).sort((a,b)=>b[1]-a[1]);
   $('cats').hidden=!GE.length;$('cats').innerHTML=`<h2>En qué se fue la semana</h2>${GE.map(([k,v])=>`<div class="cat">${ic(CATS[k][0])}<span>${k}</span><b>${money(v)}</b><i class="bar" style="width:${v/GE[0][1]*100}%"></i></div>`).join('')}`;
   const P=porVenir(V);
-  $('agenda').innerHTML=P.length?`<ul>${P.map(r=>`<li>${ic(icono(r))}<b>${esc(r.que)}</b><span class="amt${r.para&&difer(r.para)<0?' late':''}">${r.para?rel(r.para):'Sin fecha'}</span><small>${r.para?cap(plazo(r))+'<br>':''}${esc(OBRAS[r.obra])}</small>${edita(r)?`<span class="acts"><button class="txt" data-ok="${r.id}">${r.tipo==='tarea'?'Hecho':'Ya llegó'}</button><button class="txt" data-ed="${r.id}">${r.para?'Cambiar':'Poner fecha'}</button>${r.para&&difer(r.para)>=0?`<button class="txt" data-cal="${r.id}">Al calendario</button>`:''}</span>`:''}</li>`).join('')}</ul>`:'<p class="empty">No hay nada pendiente. Di «los ladrillos llegan el viernes» y aparece aquí.</p>';
+  $('agenda').innerHTML=P.length?`<ul>${P.map(r=>`<li>${ic(icono(r))}<b>${esc(r.que)}</b><span class="amt${r.para&&difer(r.para)<0?' late':''}">${r.para?rel(r.para):'Sin fecha'}</span><small>${r.para?cap(plazo(r))+'<br>':''}${esc(OBRAS[r.obra])}${r.cli?`<br>${esc(r.cli.cot)}${r.cli.lugar?`<br>${esc(r.cli.lugar)}`:''}`:''}</small>${edita(r)?`<span class="acts">${r.cli?`<a href="tel:${esc(r.cli.cel.replace(/[^+\d]/g,''))}">Llamar</a>`:''}<button class="txt" data-ok="${r.id}">${r.tipo==='tarea'?'Hecho':'Ya llegó'}</button><button class="txt" data-ed="${r.id}">${r.para?'Cambiar':'Poner fecha'}</button>${r.para&&difer(r.para)>=0?`<button class="txt" data-cal="${r.id}">Al calendario</button>`:''}</span>`:''}</li>`).join('')}</ul>`:'<p class="empty">No hay nada pendiente. Di «los ladrillos llegan el viernes» y aparece aquí.</p>';
   $('avs').innerHTML=due?'':avisos();
   $('qs').innerHTML=(due?['¿Qué materiales faltan por llegar?','¿Cuánto se gastó esta semana?','¿Cuánto se ha gastado en cemento?','¿Cuánto debe Juan?']:['¿Qué tengo para esta semana?','¿Cuánto me debe Juan?','¿Qué materiales faltan por llegar?','¿Cuánto gasté esta semana en Casa Los Pinos?','¿Qué sobrecostos hubo este mes?']).map(q=>`<button data-q="${esc(q)}">${esc(q)}</button>`).join('');
   $('log').innerHTML=S.log.filter(x=>x.rol===S.rol).map(x=>{const a=responde(x.q);return`<p class="q">${esc(x.q)}</p><div class="a"><p>${esc(a.t)}</p>${a.r.length?lista(a.r,'',1):''}</div>`}).reverse().join('');
@@ -467,6 +469,7 @@ function texto(){const c=comp(ver());return[`Comprobante de préstamos`,`Emplead
 /* ---- agenda y avisos ---- */
 const porVenir=V=>V.filter(r=>/pendiente|tarea/.test(r.tipo)&&!r.ok).sort((a,b)=>((a.para||'9')+(a.hora||'99')).localeCompare((b.para||'9')+(b.hora||'99')));
 const web=!window.claude?.use,puedeN=web&&'Notification'in window,apple=/iPhone|iPad|Macintosh/.test(navigator.userAgent);let sw=null;
+if(!web)$('irweb').href='https://dpaimanager.github.io/demo-bitacora-obra/web/';
 if(web&&/^https:|^http:\/\/localhost/.test(location.href)){
   const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l);
   navigator.serviceWorker?.register('sw.js').then(x=>sw=x).catch(()=>{});
@@ -496,6 +499,14 @@ function revisa(inicio){
   const t=r.tipo==='tarea'?r.que:`${difer(r.para)<0?rel(r.para):difer(r.para)===0?'Hoy llega':'Llega '+rel(r.para).toLowerCase()}: ${r.que.toLowerCase()}`,b=`${OBRAS[r.obra]}, ${r.ts?'ahora':plazo(r)}`;
   banner(t,b,r);sistema(t,b,r.id);navigator.vibrate?.([200,100,200]);save();
 }
+/* solicitudes que llegan desde el cotizador de la página web, en este mismo navegador */
+function trae(){
+  if(!S||S.rol==='due'||$('dlg').open)return;let a=[];try{a=JSON.parse(localStorage.getItem('obra-solicitudes'))||[]}catch{}
+  S.sol||=[];const n=a.filter(x=>!S.sol.includes(x.id));if(!n.length)return;
+  for(const x of n){S.sol.push(x.id);S.recs.push({id:uid++,obra:-1,fecha:day(0),tipo:'tarea',valor:0,que:(x.via==='reunion'?'Reunión con ':'Llamar a ')+x.nombre+(x.modo?`, ${x.modo.toLowerCase()}`:''),quien:'',by:'Página web',vis:'',ok:false,para:x.para,hora:x.hora,cr:Date.now(),cli:{cel:String(x.cel),lugar:x.lugar,cot:x.cot}})}
+  pinta();const u=S.recs[S.recs.length-1],t=n.length>1?`${n.length} clientes nuevos`:'Nuevo cliente desde la página web',b=`${u.que}, ${plazo(u)}`;banner(t,b);sistema(t,b,'web');
+}
+addEventListener('storage',e=>{if(e.key==='obra-solicitudes')trae()});
 function calendario(r){
   const h=r.hora||'08:00',a=new Date(r.para+'T'+h),z=new Date(+a+18e5),k=d=>iso(d).replace(/-/g,'')+'T'+p2(d.getHours())+p2(d.getMinutes())+'00',t=r.tipo==='tarea'?r.que:'Llega: '+r.que,l='Bitácora de obra, '+OBRAS[r.obra];
   if(web&&!apple)return window.open('https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:t,details:l,dates:k(a)+'/'+k(z),ctz:Intl.DateTimeFormat().resolvedOptions().timeZone}),'_blank','noopener');
@@ -553,7 +564,7 @@ $('say').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isCo
 $('askf').addEventListener('submit',e=>{e.preventDefault();pregunta($('ask').value)});
 $('obra').onchange=e=>{S.obra=+e.target.value;pinta()};
 $('d1').onchange=$('d2').onchange=e=>{if(e.target.value){S[e.target.id]=e.target.value;if(S.d1>S.d2)S[e.target.id==='d1'?'d2':'d1']=e.target.value}e.target.blur();pinta()};
-$('reset').onclick=()=>{S=S0();$('noti').hidden=true;$('say').value='';pinta();aviso('La demo volvió a su estado inicial')};
+$('reset').onclick=()=>{try{localStorage.removeItem('obra-solicitudes')}catch{}S=S0();$('noti').hidden=true;$('say').value='';pinta();aviso('La demo volvió a su estado inicial')};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(texto().join('\n'));aviso('Copiado. Pégalo en WhatsApp.')}catch{aviso('No se pudo copiar. Selecciona el texto del comprobante.')}};
 $('pdf').onclick=async()=>{try{const d=new jspdf.jsPDF({unit:'mm',format:'a5'});d.setFontSize(12);texto().forEach((l,i)=>{d.setFontSize(i?11:17);d.text(l,14,20+i*8)});await dl.save({filename:`prestamos-${norm(S.emp)}.pdf`,data:d.output('blob')})}catch{aviso('No se descargó el PDF. Puedes copiar el texto.')}};
 const oye=l=>{listening=l;$('mic').innerHTML=ic(l?'stop':'microphone');$('mic').setAttribute('aria-label',l?'Terminar de hablar':'Hablar para registrar');$('ear').hidden=!l;if(l){$('heard').textContent='Te escucho';$('heardp').innerHTML=''}};
@@ -565,9 +576,9 @@ $('mic').onclick=()=>{
   if(!dict)return no();$('say').value='';$('prev').innerHTML='';dict.start().catch(no)};
 function arranca(x){
   S=S0();let o=x?.recs?x:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
-  if(o?.recs)S={...S,...o,pub:{...S.pub,...o.pub}};uid=Math.max(0,...S.recs.map(r=>r.id))+1;S.dia=day(0);$('say').value=S.draft||'';$('prev').innerHTML=vista(S.draft||'');pinta();revisa(true);
+  if(o?.recs)S={...S,...o,pub:{...S.pub,...o.pub}};uid=Math.max(0,...S.recs.map(r=>r.id))+1;S.dia=day(0);$('say').value=S.draft||'';$('prev').innerHTML=vista(S.draft||'');pinta();revisa(true);trae();
 }
-setInterval(()=>S&&revisa(),4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S)revisa()});
+setInterval(()=>S&&revisa(),4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S){trae();revisa()}});
 const h=window.claude?.hot;h?.snapshot?.(()=>S);
 h?.ready?h.ready(arranca):arranca(h?.data);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;

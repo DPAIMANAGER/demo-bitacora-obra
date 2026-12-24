@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sebastián Arquitecto (demo)</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#12303a">
+<link rel="icon" href="../icono.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<style>
+:root{color-scheme:dark;--bg:#0f1d21;--up:#18292e;--ink:#eff4f3;--soft:#b4c6c7;--line:#3b5258;--glow:#ffab8a;--on:#231410;--r:3px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Jost,"Century Gothic",Futura,sans-serif;overflow-x:clip}
+h1,h2,h3,p,fieldset,legend{margin:0;padding:0;border:0}
+h1{font-size:clamp(38px,4.6vw,64px);font-weight:300;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(30px,3.6vw,46px);font-weight:300;line-height:1.1;letter-spacing:-.015em;text-wrap:balance}
+legend,.lb{font-size:18px;font-weight:500;margin-bottom:10px}
+a{color:inherit}
+small,.soft{color:var(--soft)}small{font-size:15px;line-height:1.35}
+.ph{font-size:24px;line-height:1}
+button,.btn,input,textarea{font:inherit;color:inherit;border-radius:var(--r)}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 22px;border:1px solid #ffffff66;background:#0f1d2199;font-weight:500;cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform .15s,border-color .2s,background-color .2s}
+button:active,.btn:active{transform:scale(.98)}
+button:hover,.btn:hover{border-color:var(--glow)}
+.go{background:var(--glow);border-color:var(--glow);color:var(--on)}.go:hover{background:#ffbca1}
+:focus-visible,label:has(:focus-visible){outline:2px solid var(--glow);outline-offset:3px}
+label input:focus-visible{outline:0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+/* escenario: la casa queda fija mientras se cotiza. Capas: escena 0, contenido 1, precio 2, menú 3 */
+#stage{position:relative}
+nav{position:absolute;z-index:3;inset:0 0 auto;height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,3.4vw,52px)}
+nav b{font-size:20px;font-weight:500}
+nav div{display:flex;gap:28px}nav div a{text-decoration:none;padding:12px 0}nav div a:hover{color:var(--glow)}
+#scene{position:sticky;top:0;height:100dvh;margin-bottom:-100dvh;overflow:hidden;background:linear-gradient(#12303a,#2b5560 45%,#d9957b 66%,#0f1d21 67%)}
+#esc{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}#esc:active{cursor:grabbing}
+#price{position:absolute;z-index:2;left:clamp(16px,3.4vw,52px);bottom:34px;pointer-events:none}
+#price p{font-size:clamp(32px,4.2vw,58px);font-weight:300;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#price small{color:#d9e5e5;display:block}
+.col{position:relative;z-index:1;margin-left:auto;width:min(48vw,620px);padding-right:clamp(16px,3.4vw,52px);pointer-events:none}
+.col>*{pointer-events:auto}
+#hero{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:22px;padding-top:72px}
+#hero p{font-size:20px;max-width:34ch;color:#dfe9e9;text-wrap:pretty}
+.panel{background:#0f1d21f2;border:1px solid var(--line);border-radius:var(--r);padding:clamp(20px,2.6vw,38px);display:grid;gap:30px;margin-bottom:40px}
+#quote{padding-bottom:60px}
+
+/* controles */
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.opts.t{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt{position:relative;display:grid;align-content:center;gap:2px;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;min-height:54px;cursor:pointer;transition:background-color .2s,border-color .2s}
+.opt.i{grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}
+.opt:hover{border-color:var(--glow)}
+.opt input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt:has(:checked){background:var(--glow);border-color:var(--glow);color:var(--on)}.opt:has(:checked) small{color:#4b2a20}
+.opt:has(:disabled){opacity:.45;text-decoration:line-through;cursor:default}
+.area{display:flex;justify-content:space-between;align-items:baseline}.area output{font-size:30px;font-weight:300;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--glow);min-height:44px;margin:0;cursor:pointer}
+.days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;padding-bottom:6px}.days .opt{flex:0 0 86px;text-align:center}
+.f{display:grid;gap:5px}.f span{font-weight:500}
+.f input{width:100%;min-height:52px;border:1px solid #6d868b;background:var(--up);padding:10px 14px;font-size:18px}
+.f input::placeholder{color:#9db1b3;opacity:1}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.err{color:#ffbfae;font-size:15px}
+[aria-invalid=true]{border-color:#ffbfae!important}
+.ck{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start;cursor:pointer}.ck input{width:22px;height:22px;margin:2px 0;accent-color:var(--glow)}
+details{border-top:1px solid var(--line);padding-top:16px}summary{cursor:pointer;font-weight:500;min-height:32px}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;margin:12px 0 0}dd{margin:0;font-variant-numeric:tabular-nums}
+#done{gap:22px}#done .big{font-size:24px;font-weight:300;line-height:1.3}
+
+/* resto */
+.follow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,7vw,110px);align-items:center;max-width:1240px;margin:auto;padding:110px clamp(16px,3.4vw,52px)}
+.follow>div{display:grid;gap:22px;justify-items:start}.follow p{font-size:20px;max-width:44ch;color:var(--soft)}
+.follow img{width:min(100%,360px);height:auto;justify-self:center;border-radius:var(--r);border:1px solid var(--line);display:block}
+.after{max-width:1240px;margin:auto;padding:20px clamp(16px,3.4vw,52px) 120px;display:grid;gap:44px}
+.after ol{list-style:none;margin:0;padding:0;display:grid;gap:30px}
+.after li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 22px;max-width:760px}
+.after li:nth-child(2){margin-left:9%}.after li:nth-child(3){margin-left:18%}
+.after .ph{font-size:34px;color:var(--glow);grid-row:span 2}.after b{font-size:24px;font-weight:400;line-height:1.3}.after li span{color:var(--soft)}
+footer{border-top:1px solid var(--line);padding:30px clamp(16px,3.4vw,52px) 40px;display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center}
+footer p{max-width:60ch;color:var(--soft);font-size:16px}
+
+@media(max-width:899px){
+ html{scroll-padding-top:calc(46svh + 14px)}#seguimiento{scroll-margin-top:-46svh}
+ nav{height:60px}nav div{display:none}
+ #stage{display:flex;flex-direction:column}
+ .col{width:auto;margin:0;padding-inline:16px}
+ #hero{order:1;min-height:0;padding:76px 16px 22px;gap:16px;background:#12303a}#hero p{font-size:18px}
+ #hero .btn{flex:1 1 auto;padding-inline:14px}
+ #scene{order:2;height:46svh;margin:0;z-index:2}
+ #price{bottom:12px}#scene::after{content:'';position:absolute;inset:auto 0 0;height:96px;background:linear-gradient(transparent,#0f1d21e6);pointer-events:none}
+ #quote{order:3;padding:0 0 20px}.panel{border-width:0 0 1px;margin:0;padding:28px 16px;background:var(--bg)}
+ .follow{grid-template-columns:minmax(0,1fr);padding-block:70px}.follow img{width:min(76%,300px)}
+ .after{padding-bottom:80px}.after li:nth-child(n){margin-left:0}
+}
+@media(max-width:420px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){
+ #hero>*{animation:entra .8s cubic-bezier(.16,1,.3,1) backwards}#hero>:nth-child(2){animation-delay:.08s}#hero>:nth-child(3){animation-delay:.16s}
+ @keyframes entra{from{opacity:0;transform:translateY(22px)}}
+ @supports(animation-timeline:view()){.follow img,.after li{animation:entra linear both;animation-timeline:view();animation-range:entry 0% entry 70%}}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <nav aria-label="Principal"><b>Sebastián Arquitecto</b><div><a href="#quote">Cotizador</a><a href="#seguimiento">Seguimiento de obra</a></div></nav>
+  <div id="scene"><canvas id="esc" role="img" aria-label="Modelo en 3D del proyecto que estás cotizando"></canvas>
+    <div id="price" aria-live="polite"><small id="pl"></small><p id="pv"></p><small id="ps"></small></div></div>
+  <header id="hero" class="col">
+    <h1>Diseña tu proyecto y conoce su costo</h1>
+    <p>Elige el área, los pisos y los acabados. Ves el rango de precio y agendas una reunión con Sebastián.</p>
+    <div class="row"><a class="btn go" href="#quote">Cotizar</a><a class="btn" href="#datos" id="heroag">Agendar reunión</a></div>
+  </header>
+  <main id="quote" class="col">
+    <form class="panel" id="cot" onsubmit="return false">
+      <h2>Tu proyecto</h2>
+      <fieldset><legend>¿Qué quieres hacer?</legend><div class="opts" id="o-tipo"></div></fieldset>
+      <div><div class="area"><label class="lb" for="area" style="margin:0">Área construida</label><output id="areao" for="area"></output></div><input type="range" id="area" min="40" max="500" step="5"></div>
+      <fieldset id="fp"><legend>Pisos</legend><div class="opts t" id="o-pisos"></div></fieldset>
+      <fieldset><legend>Acabados</legend><div class="opts t" id="o-acab"></div></fieldset>
+      <fieldset id="ft"><legend>Terreno</legend><div class="opts" id="o-terr"></div></fieldset>
+      <fieldset><legend>¿Qué necesitas de Sebastián?</legend><div class="opts" id="o-alc"></div></fieldset>
+      <details><summary>¿En qué se va el dinero?</summary><dl id="desg"></dl></details>
+    </form>
+    <form class="panel" id="datos" novalidate>
+      <h2>¿Cómo seguimos?</h2>
+      <fieldset><legend class="soft" style="font-weight:400">Tu cotización queda guardada con tus datos.</legend><div class="opts" id="o-via"></div></fieldset>
+      <div id="cita" style="display:grid;gap:24px">
+        <fieldset><legend>Día</legend><div class="days" id="o-dia"></div></fieldset>
+        <fieldset><legend>Hora</legend><div class="opts" id="o-hora"></div><p class="err" id="e-hora" hidden></p></fieldset>
+        <fieldset><legend>Lugar</legend><div class="opts" id="o-modo"></div></fieldset>
+      </div>
+      <div class="two">
+        <label class="f"><span>Nombre</span><input id="nombre" autocomplete="name" aria-describedby="e-nombre"><small class="err" id="e-nombre" hidden></small></label>
+        <label class="f"><span>Celular</span><input id="cel" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="e-cel"><small class="err" id="e-cel" hidden></small></label>
+        <label class="f"><span>Correo (opcional)</span><input id="correo" type="email" autocomplete="email" aria-describedby="e-correo"><small class="err" id="e-correo" hidden></small></label>
+        <label class="f"><span>Municipio del proyecto (opcional)</span><input id="lugar" autocomplete="address-level2"></label>
+      </div>
+      <div><label class="ck"><input type="checkbox" id="ok" aria-describedby="e-ok"><span>Autorizo a Sebastián a usar estos datos para responder mi solicitud.</span></label><small class="err" id="e-ok" hidden></small></div>
+      <button class="go" id="envia"></button>
+      <small>Esta es una demo: los datos se guardan solo en este equipo y no le llegan a nadie. No escribas datos reales.</small>
+    </form>
+    <div class="panel" id="done" tabindex="-1" hidden></div>
+  </main>
+</div>
+<section class="follow" id="seguimiento">
+  <div><h2>Sigue tu obra desde el celular</h2>
+  <p>Cuando empieza la construcción, entras a la bitácora y ves los gastos y los materiales por llegar que Sebastián comparte contigo.</p>
+  <a class="btn" href="../">Ver la bitácora</a></div>
+  <img src="bitacora.jpg" width="476" height="1031" loading="lazy" alt="Bitácora de obra en el celular, con el gasto del día y un edificio en 3D donde cada piso es un día">
+</section>
+<section class="after"><h2>Después de tu cotización</h2>
+  <ol><li><i class="ph ph-phone" aria-hidden="true"></i><b>Sebastián revisa tu proyecto</b><span>Recibe el área, los acabados y el rango que elegiste, así no empiezas de cero.</span></li>
+  <li><i class="ph ph-ruler" aria-hidden="true"></i><b>Conocen el terreno o el espacio</b><span>La visita confirma lo que un cotizador no puede ver: suelo, accesos y normas del lugar.</span></li>
+  <li><i class="ph ph-file-text" aria-hidden="true"></i><b>Recibes la propuesta definitiva</b><span>Con alcance, precio y tiempos por escrito antes de empezar.</span></li></ol>
+</section>
+<footer><p>Página de demostración. Los precios y los horarios son ejemplos; los definitivos los define Sebastián.</p><a class="btn go" href="#quote">Cotizar</a></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),p2=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const largo=(s,o={weekday:'long',day:'numeric',month:'long'})=>new Date(s+'T12:00').toLocaleDateString('es-CO',o);
+const h12=h=>{const a=+h.split(':')[0];return`${a%12||12}:${h.split(':')[1]} ${a<12?'a. m.':'p. m.'}`};
+/* PRECIOS DE EJEMPLO en pesos por m². Aquí van los de Sebastián; AJUSTE es el factor mensual del índice ICOCED del DANE. */
+const AJUSTE=1,BASE={casa:3200000,cabana:2700000,local:2400000,apto:1800000};
+const ACAB={esencial:.82,medio:1,alto:1.45},DISENO=.07;
+const O={
+ tipo:[['casa','Casa nueva','house-line'],['cabana','Cabaña','tree-evergreen'],['local','Local comercial','storefront'],['apto','Remodelar apartamento','paint-roller']],
+ pisos:[[1,'1'],[2,'2'],[3,'3']],
+ acab:[['esencial','Esencial'],['medio','Intermedio'],['alto','Alto']],
+ terr:[['plano','Plano'],['inclinado','Inclinado']],
+ alc:[['todo','Diseño y obra'],['diseno','Solo diseño']],
+ via:[['reunion','Agendar reunión','calendar-check'],['contacto','Que me llame','phone-call']],
+ modo:[['virtual','Videollamada'],['sitio','En el terreno o inmueble']]};
+const C={tipo:'casa',area:180,pisos:2,acab:'medio',terr:'plano',alc:'todo',via:'reunion',dia:'',hora:'',modo:'virtual'};
+const nom=k=>O[k].find(x=>x[0]===C[k])[1];
+const KEY='obra-solicitudes',lee=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}};
+const op=(k,v,t,ic,dis)=>`<label class="opt${ic?' i':''}"><input type="radio" name="${k}" value="${v}"${String(C[k])===String(v)?' checked':''}${dis?' disabled':''}>${ic?`<i class="ph ph-${ic}" aria-hidden="true"></i>`:''}<span>${t}</span></label>`;
+for(const k in O)$('o-'+k).innerHTML=O[k].map(([v,t,i])=>op(k,v,t,i)).join('');
+/* próximos días hábiles, sin festivos cercanos */
+const FEST=['12-25','01-01','01-11'],HORAS=['09:00','11:00','14:00','16:00'],dias=[];
+for(let i=1;dias.length<8;i++){const d=new Date();d.setDate(d.getDate()+i);if(d.getDay()%6&&!FEST.includes(iso(d).slice(5)))dias.push(iso(d))}
+C.dia=dias[0];
+$('o-dia').innerHTML=dias.map(d=>op('dia',d,`<small>${largo(d,{weekday:'short'}).replace('.','')}</small><br>${largo(d,{day:'numeric',month:'short'}).replace(' de ',' ').replace('.','')}`)).join('');
+function horas(){const oc=lee().filter(x=>x.para===C.dia).map(x=>x.hora);if(oc.includes(C.hora))C.hora='';$('o-hora').innerHTML=HORAS.map(h=>op('hora',h,h12(h),'',oc.includes(h))).join('')}
+function cotiza(){
+  const nuevo=C.tipo==='casa'||C.tipo==='cabana',m2=BASE[C.tipo]*AJUSTE*ACAB[C.acab]*(nuevo?1+.04*(C.pisos-1):1)*(nuevo&&C.terr==='inclinado'?1.1:1);
+  const obra=m2*C.area,t=C.alc==='todo'?obra:obra*DISENO,q=C.alc==='todo'?1:.5,R=x=>Math.max(q,Math.round(x/1e6/q)*q);
+  return{nuevo,t,min:R(t*.9),max:R(t*1.12),mes:C.alc==='todo'?Math.round((nuevo?5:2)+C.area/(nuevo?45:60)):Math.max(1,Math.round(1+C.area/150))};
+}
+const mm=n=>n.toLocaleString('es-CO'),rango=c=>`$${mm(c.min)} a $${mm(c.max)} millones`;
+const resumen=()=>{const c=cotiza();return`${nom('tipo')}, ${C.area} m²${c.nuevo?`, ${C.pisos} piso${C.pisos>1?'s':''}, terreno ${C.terr}`:''}, acabado ${nom('acab').toLowerCase()}. ${nom('alc')}: ${rango(c)}`};
+function pinta(){
+  const c=cotiza();$('fp').hidden=$('ft').hidden=!c.nuevo;$('areao').textContent=C.area+' m²';$('area').value=C.area;$('area').setAttribute('aria-valuetext',C.area+' metros cuadrados');
+  $('pl').textContent=nom('alc')+(C.alc==='todo'?', valor aproximado':', honorarios aproximados');$('pv').textContent=rango(c);
+  $('ps').textContent=`Cerca de ${c.mes} ${c.mes>1?'meses':'mes'}. Precios de ejemplo.`;
+  const a=C.acab==='alto'?.42:C.acab==='medio'?.33:.26,D=C.alc==='todo'?[['Estructura y obra',.8-a],['Acabados',a],['Redes eléctricas y de agua',.13],['Diseño y licencias',.07]]:[['Diseño arquitectónico',.6],['Planos técnicos',.3],['Trámites de licencia',.1]];
+  $('desg').innerHTML=D.map(([n,p])=>`<dt>${n}</dt><dd>$${mm(Math.max(.1,+(c.t*p/1e6).toFixed(c.t<1e8?1:0)))} M</dd>`).join('');
+  $('cita').hidden=C.via!=='reunion';$('envia').textContent=C.via==='reunion'?'Agendar reunión':'Dejar mis datos';
+  window.proyecto={...C,nuevo:c.nuevo};window.Casa?.set(window.proyecto);
+}
+document.addEventListener('change',e=>{const t=e.target;if(t.type!=='radio')return;C[t.name]=t.name==='pisos'?+t.value:t.value;
+  if(t.name==='tipo'){const[a,b,c]={casa:[180,60,500],cabana:[90,40,250],local:[120,40,500],apto:[75,40,250]}[C.tipo];Object.assign($('area'),{min:b,max:c});C.area=a;C.pisos=C.tipo==='casa'?2:1;document.querySelector(`[name=pisos][value="${C.pisos}"]`).checked=true}
+  if(t.name==='dia')horas();if(t.name==='hora')$('e-hora').hidden=true;pinta()});
+$('area').addEventListener('input',e=>{C.area=+e.target.value;pinta()});
+$('heroag').addEventListener('click',()=>{C.via='reunion';document.querySelector('[name=via][value=reunion]').checked=true;pinta()});
+$('datos').addEventListener('input',e=>{if($('e-'+e.target.id)){$('e-'+e.target.id).hidden=true;e.target.removeAttribute('aria-invalid')}});
+$('datos').addEventListener('submit',e=>{e.preventDefault();let bad=null;
+  const v=k=>$(k).value.trim(),mal=(k,m)=>{$('e-'+k).hidden=!m;$('e-'+k).textContent=m||'';if($(k)){m?$(k).setAttribute('aria-invalid','true'):$(k).removeAttribute('aria-invalid')}if(m)bad??=$(k)||document.querySelector(`[name=${k}]:not(:disabled)`)};
+  mal('hora',C.via==='reunion'&&!C.hora?'Elige una hora.':'');
+  mal('nombre',v('nombre').length<2?'Escribe tu nombre.':'');
+  mal('cel',v('cel').replace(/\D/g,'').length<10?'Escribe un celular de 10 dígitos.':'');
+  mal('correo',v('correo')&&!/^\S+@\S+\.\S+$/.test(v('correo'))?'Revisa el correo, por ejemplo ana@correo.com.':'');
+  mal('ok',$('ok').checked?'':'Necesitamos tu autorización para responderte.');
+  if(bad)return bad.focus();
+  const reu=C.via==='reunion',s={id:Date.now(),nombre:v('nombre').slice(0,60),cel:v('cel').slice(0,20),correo:v('correo').slice(0,80),lugar:v('lugar').slice(0,60),cot:resumen(),via:C.via,para:reu?C.dia:iso(new Date()),hora:reu?C.hora:'',modo:reu?nom('modo'):''};
+  try{localStorage.setItem(KEY,JSON.stringify([...lee(),s].slice(-20)))}catch{$('e-ok').hidden=false;$('e-ok').textContent='Este navegador no permitió guardar los datos. Prueba fuera del modo privado.';return}
+  const n=s.nombre.split(' ')[0];
+  $('done').innerHTML=`<h2>Listo, ${esc(n)}</h2><p class="big">${reu?`Tu reunión quedó para el ${largo(s.para)} a las ${h12(s.hora)}${s.modo==='Videollamada'?', por videollamada':', en el terreno o inmueble'}.`:`Sebastián te llamará al ${esc(s.cel)}.`}</p><p class="soft">${esc(s.cot)}.</p>
+  <div class="row">${reu?'<button class="go" id="cal">Guardar en mi calendario</button>':''}<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Mi cotización con Sebastián Arquitecto (demo): '+s.cot+(reu?`. Reunión: ${largo(s.para)}, ${h12(s.hora)}`:'.'))}">Enviar por WhatsApp</a></div>
+  <div class="row"><a href="../">Ver cómo le llega a Sebastián</a><button id="otra">Hacer otra cotización</button></div>`;
+  $('datos').hidden=true;$('done').hidden=false;$('done').focus({preventScroll:true});$('done').scrollIntoView({block:innerWidth<900?'start':'center'});
+  if(reu)$('cal').onclick=()=>calendario(s);
+  $('otra').onclick=()=>{$('done').hidden=true;$('datos').hidden=false;C.hora='';horas();pinta();$('cot').scrollIntoView()};
+});
+function calendario(s){
+  const a=new Date(s.para+'T'+s.hora),z=new Date(+a+36e5),k=d=>iso(d).replace(/-/g,'')+'T'+p2(d.getHours())+p2(d.getMinutes())+'00',t='Reunión con Sebastián Arquitecto';
+  if(!/iPhone|iPad|Macintosh/.test(navigator.userAgent))return window.open('https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:t,details:s.cot,dates:k(a)+'/'+k(z),ctz:Intl.DateTimeFormat().resolvedOptions().timeZone}),'_blank','noopener');
+  const e=x=>x.replace(/([,;\\])/g,'\\$1'),ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sebastian Arquitecto//Demo//ES','BEGIN:VEVENT',`UID:cita-${s.id}@demo`,'DTSTAMP:'+k(new Date()),'DTSTART:'+k(a),'DTEND:'+k(z),'SUMMARY:'+e(t),'DESCRIPTION:'+e(s.cot),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e(t),'TRIGGER:-PT1H','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const l=document.createElement('a'),u=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));l.href=u;l.download='reunion.ics';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);
+}
+horas();pinta();
+}
+</script>
+<script>
+/* Casa en 3D: cambia con el área, los pisos, los acabados y el terreno. 1 m = 0,3 unidades. */
+addEventListener('DOMContentLoaded',()=>{
+if(!window.THREE)return;
+const T=THREE,cv=document.getElementById('esc');let R;
+try{R=new T.WebGLRenderer({canvas:cv,antialias:true})}catch{cv.hidden=true;return}
+let calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.autoClear=false;
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,200),root=new T.Group();sc.add(root);
+const sky=new T.Mesh(new T.SphereGeometry(90,32,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float h=abs(p.y);vec3 c=mix(vec3(.92,.60,.47),vec3(.56,.44,.49),smoothstep(0.,.10,h));c=mix(c,vec3(.17,.35,.40),smoothstep(.07,.24,h));c=mix(c,vec3(.06,.17,.21),smoothstep(.2,.52,h));gl_FragColor=vec4(c,1.);}'}));sc.add(sky);
+const floor=new T.Mesh(new T.CircleGeometry(88,64),new T.ShaderMaterial({transparent:true,vertexShader:'varying vec2 u;void main(){u=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;void main(){float d=length(u);gl_FragColor=vec4(.045,.09,.105,mix(.72,.45,smoothstep(8.,60.,d)));}'}));floor.rotation.x=-Math.PI/2;sc.add(floor);
+sc.add(new T.HemisphereLight(0xa9cdd6,0x2a1d1b,.55));
+const sun=new T.DirectionalLight(0xff9a6c,1.7);sun.position.set(-7,3,-3);sc.add(sun);
+const fill=new T.DirectionalLight(0x9cc6d6,.7);fill.position.set(5,8,9);sc.add(fill);
+const mat=(c,o)=>{const m=new T.MeshStandardMaterial({color:c,roughness:.85,...o});m.color.convertSRGBToLinear();return m};
+const con=mat(0xdfe5e4),dark=mat(0x24383d),leaf=mat(0x2d4a45,{flatShading:true}),wood=mat(0xa9714e),metal=mat(0x32444a,{roughness:.45,metalness:.4}),grass=mat(0x2b423f),water=mat(0x4fa3ad,{roughness:.1,emissive:0x1d5a64,emissiveIntensity:.6}),off=mat(0x14242a,{roughness:.35});
+const c2=document.createElement('canvas');c2.width=128;c2.height=32;const g2=c2.getContext('2d');let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+for(let x=0;x<8;x++){const v=150+rnd()*105|0;g2.fillStyle=`rgb(${v},${v},${v})`;g2.fillRect(x*16,0,16,32);g2.fillStyle='#0004';g2.fillRect(x*16,22,rnd()*14,10)}
+const glass=new T.MeshStandardMaterial({color:0x030b0e,roughness:.3,metalness:.2,emissive:0xff7a3c,emissiveMap:new T.CanvasTexture(c2),emissiveIntensity:.85});
+let casa=new T.Group(),alto=3,ancho=4;root.add(casa);
+const box=(g,w,h,d,m,x,y,z)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y+h/2,z);g.add(b);return b};
+/* un volumen con vidrio, parales y losas */
+function volumen(g,w,h,d,x,y,z,skin,gl=glass){
+  box(g,w,h-.1,d,gl,x,y+.05,z);box(g,w+.34,.1,d+.34,con,x,y+h-.05,z);
+  const nx=Math.max(2,Math.round(w/.36)),nz=Math.max(2,Math.round(d/.36)),im=new T.InstancedMesh(new T.BoxGeometry(.035,h-.1,.05),skin===con?con:skin,(nx+nz+2)*2),M=new T.Matrix4();let k=0;
+  for(let a=0;a<=nx;a++)for(const s of[-1,1])im.setMatrixAt(k++,M.makeTranslation(x-w/2+a*w/nx,y+h/2,z+s*(d/2+.02)));
+  for(let a=0;a<=nz;a++)for(const s of[-1,1])im.setMatrixAt(k++,M.makeTranslation(x+s*(w/2+.02),y+h/2,z-d/2+a*d/nz));
+  g.add(im);
+  if(skin!==con){box(g,w*.34,h-.1,.09,skin,x-w*.33,y+.05,z+d/2+.05);box(g,.09,h-.1,d*.5,skin,x+w/2+.05,y+.05,z-d*.2)}
+}
+function prisma(g,w,h,d,m,y){const s=new T.Shape();s.moveTo(-w/2,0);s.lineTo(0,h);s.lineTo(w/2,0);s.lineTo(-w/2,0);const e=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}),b=new T.Mesh(e,m);b.position.set(0,y,-d/2);g.add(b)}
+function construir(P,area){
+  root.remove(casa);casa.traverse(o=>o.geometry&&o.geometry.dispose());const g=casa=new T.Group();root.add(g);
+  const skin={esencial:con,medio:wood,alto:metal}[P.acab],n=P.nuevo?P.pisos:1,fp=area/n,w=Math.sqrt(fp*1.55)*.3,d=fp*.09/w,h=P.tipo==='local'?1.35:.95;let y=.08;
+  ancho=Math.max(w,d*1.2);
+  if(P.tipo==='apto'){
+    /* edificio apagado con un apartamento encendido */
+    const W=Math.max(3.4,w+.3),D=Math.max(2.4,d+.3);ancho=W;
+    for(let i=0;i<5;i++)i===2?volumen(g,W+.25,.8,D+.25,.12,y+i*.8,.12,skin):volumen(g,W,.8,D,0,y+i*.8,0,con,off);alto=4.1;
+  }else{
+    if(P.nuevo&&P.terr==='inclinado'){const s=new T.Shape(),L=w+3.2;s.moveTo(-L/2,0);s.lineTo(-L/2,.95);s.lineTo(L/2,.02);s.lineTo(L/2,0);const e=new T.Mesh(new T.ExtrudeGeometry(s,{depth:d+2.4,bevelEnabled:false}),grass);e.position.set(0,.02,-(d+2.4)/2);g.add(e);y=.98;for(const a of[.1,.47])for(const b of[-.42,.42])box(g,.1,y,.1,con,a*w,0,b*d)}
+    if(P.tipo==='cabana'){for(let i=0;i<n;i++)volumen(g,w*(i?.92:1),h,d,0,y+i*h,0,P.acab==='esencial'?wood:skin);prisma(g,w+.6,w*.36,d+.7,metal,y+n*h);box(g,w,.07,.9,wood,0,y-.02,d/2+.45);alto=y+n*h+w*.36}
+    else if(P.tipo==='local'){volumen(g,w,h,d,0,y,0,skin);box(g,w+.3,.07,.95,skin===con?dark:skin,0,y+h*.72,d/2+.5);alto=y+h}
+    else{const off=[[0,0],[.42,.26],[-.3,.05]];for(let i=0;i<n;i++)volumen(g,w*[1,.94,.72][i],h,d*[1,.98,.86][i],off[i][0],y+i*h,off[i][1],i%2||n===1?skin:con);alto=y+n*h;
+      if(n===1)box(g,w*.4,.5,d*.5,skin,-w*.2,y+h,-d*.1)}
+    if(P.acab==='alto'&&P.terr!=='inclinado'&&P.tipo!=='local'){box(g,Math.min(2.4,w*.6),.05,.85,con,w*.12,.08,d/2+1.35);box(g,Math.min(2.2,w*.6-.2),.06,.65,water,w*.12,.085,d/2+1.35)}
+  }
+  box(g,Math.max(ancho,w)+3.4,.08,d+3.4,dark,0,0,0);
+  const X=ancho/2+1.15,Z=d/2+1;for(const[x,z,s]of[[X+.1,Z*.35,.3],[X-.1,-Z,.55],[-X-.1,Z*.1,.34],[-X+.2,-Z,.62],[-X+1.1,-Z-.2,.42]]){const t=new T.Mesh(new T.IcosahedronGeometry(s,1),leaf);t.scale.y=1.35;t.position.set(x,s*1.5+.12,z);g.add(t);box(g,.05,s*1.1,.05,dark,x,.05,z)}
+  /* persona de 1,7 m para la escala */
+  const p=new T.Mesh(new T.CylinderGeometry(.045,.06,.4,8),con);p.position.set(-w*.12,.3,d/2+1);const q=new T.Mesh(new T.SphereGeometry(.052,10,8),con);q.position.set(-w*.12,.56,d/2+1);g.add(p,q);
+}
+let ang=.6,vel=0,drag=null,W=0,H=0,P=null,area=0,sube=0,fr=0,at=1.6,llave='';
+function medir(){const b=cv.parentElement.getBoundingClientRect();if(b.width===W&&b.height===H||!b.height)return;W=b.width;H=b.height;R.setSize(W,H,false);cam.aspect=W/H;if(W>=900)cam.setViewOffset(W,H,W*.22,0,W,H);else cam.clearViewOffset();cam.updateProjectionMatrix()}
+function pintar(t){
+  medir();if(P){const f=calm?1:.16;if(Math.abs(P.area-area)>.4){area+=(P.area-area)*f;construir(P,area)}}
+  sube+=(1-sube)*(calm?1:.075);casa.scale.y=.02+.98*sube;
+  if(!drag){ang+=vel;vel*=.94;if(!calm)ang+=.0011}
+  const mob=W<900,vfit=(alto+(mob?2.6:3))/.53,hfit=(ancho+2.6)/(.53*(mob?W/H:W/H*.55)),fz=Math.max(vfit,hfit,10);fr=fr?fr+(fz-fr)*(calm?1:.08):fz;at+=(alto*(mob?.32:.42)-at)*(calm?1:.08);
+  cam.position.set(Math.sin(ang)*fr,1.7+alto*.2,Math.cos(ang)*fr);cam.lookAt(0,at,0);
+  R.clear();root.scale.y=-1;floor.visible=false;sky.visible=true;R.render(sc,cam);
+  R.clearDepth();root.scale.y=1;floor.visible=true;sky.visible=false;R.render(sc,cam);
+}
+let vis=true,raf=0,prev=0,sum=0,cnt=0,baja=false;const vivo=()=>vis&&!document.hidden;
+/* equipo lento: primero menos resolución, luego casa quieta */
+function cuidar(t){const d=t-prev;prev=t;if(calm||d>1500)return;sum+=d;if(++cnt<30)return;const m=sum/cnt;sum=cnt=0;if(m<45)return;if(!baja){baja=true;R.setPixelRatio(1);W=0}else calm=true}
+function loop(t){raf=0;cuidar(t);pintar(t);if(vivo()&&!calm)raf=requestAnimationFrame(loop)}
+const go=()=>{if(!raf&&vivo())raf=requestAnimationFrame(loop)};
+new IntersectionObserver(e=>{vis=e[0].isIntersecting;go()}).observe(cv);document.addEventListener('visibilitychange',go);new ResizeObserver(go).observe(cv.parentElement);
+cv.addEventListener('pointerdown',e=>{drag=e.clientX;vel=0;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(drag===null)return;const d=e.clientX-drag;drag=e.clientX;ang-=d*.008;vel=-d*.004;if(calm)go()});
+for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>drag=null);
+window.Casa={set(x){const k=[x.tipo,x.pisos,x.acab,x.terr].join();P=x;if(k!==llave){const nuevo=llave.split(',')[0]!==x.tipo||llave.split(',')[1]!=x.pisos;llave=k;if(nuevo){area=x.area;sube=calm?1:0}construir(x,area||x.area)}go()}};
+if(window.proyecto)Casa.set(window.proyecto);
+});
+</script>
+</body>
+</html>

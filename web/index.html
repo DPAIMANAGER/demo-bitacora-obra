@@ -75,13 +75,15 @@ dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;margin:12p
 /* por qué nosotros */
 .why{max-width:1240px;margin:auto;padding:110px clamp(16px,3.4vw,52px) 0;display:grid;gap:40px}
 .vals{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
-.vals>div{grid-column:span 5;min-height:250px;padding:clamp(22px,2.6vw,36px);border-radius:var(--r);background:var(--up);display:flex;flex-direction:column;gap:10px}
+.vals>div{grid-column:span 5;position:relative;isolation:isolate;overflow:hidden;min-height:clamp(440px,44vw,560px);padding:clamp(22px,2.6vw,36px);border-radius:var(--r);background:#12262d;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
 .vals>:nth-child(1),.vals>:nth-child(4){grid-column:span 7}
-.vals>:nth-child(1){background:var(--glow);color:var(--on)}
-.vals>:nth-child(4){background:linear-gradient(200deg,#2b5560,#17323a)}
-.vals .ph{font-size:34px;margin-bottom:auto}
-.vals h3{font-size:clamp(34px,4vw,54px);font-weight:300;line-height:1.1;letter-spacing:-.02em}
+.vals img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+.vals>div::after{content:"";position:absolute;inset:44% -2px -2px;z-index:-1;background:linear-gradient(transparent,#0b171bb3 48%,#0b171bf2)}
+.vals>:nth-child(3) img{object-position:34% 50%}.vals>:nth-child(4) img{object-position:74% 50%}
+.vals h3{font-size:clamp(38px,4.4vw,60px);font-weight:300;line-height:1.1;letter-spacing:-.02em}
 .vals p{font-size:18px;max-width:42ch;text-wrap:pretty}
+/* las imágenes se acercan al llegar: guía la vista de tarjeta en tarjeta */
+@media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){.vals img{animation:acerca linear both;animation-timeline:view()}@keyframes acerca{from{transform:scale(1.16)}to{transform:none}}}}
 /* resto */
 .follow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,7vw,110px);align-items:center;max-width:1240px;margin:auto;padding:110px clamp(16px,3.4vw,52px)}
 .follow>div{display:grid;gap:22px;justify-items:start}.follow p{font-size:20px;max-width:44ch;color:var(--soft)}
@@ -104,7 +106,7 @@ footer p{max-width:60ch;color:var(--soft);font-size:16px}
  #scene{order:2;height:46svh;z-index:2;align-self:stretch}
  #price{bottom:12px}#scene::after{content:'';position:absolute;inset:auto 0 0;height:96px;background:linear-gradient(transparent,#0f1d21e6);pointer-events:none}
  #quote{order:3;padding:0 0 20px}.panel{border-width:0 0 1px;margin:0;padding:28px 16px;background:var(--bg)}
- .why{padding-top:70px;gap:28px}.vals>div:nth-child(n){grid-column:1/-1;min-height:200px}
+ .why{padding-top:70px;gap:28px}.vals>div:nth-child(n){grid-column:1/-1;min-height:min(112vw,470px)}
  .follow{grid-template-columns:minmax(0,1fr);padding-block:70px}.follow img{width:min(76%,300px)}
  .after{padding-bottom:80px}.after li:nth-child(n){margin-left:0}
 }
@@ -161,10 +163,10 @@ footer p{max-width:60ch;color:var(--soft);font-size:16px}
 </div>
 <section class="why" id="porque"><h2>Por qué construir con nosotros</h2>
   <div class="vals">
-    <div><i class="ph ph-seal-check" aria-hidden="true"></i><h3>Calidad</h3><p>Cuidamos los materiales y cada detalle de la obra, desde la estructura hasta el último acabado.</p></div>
-    <div><i class="ph ph-handshake" aria-hidden="true"></i><h3>Seriedad</h3><p>Alcance, precio y tiempos claros por escrito antes de empezar.</p></div>
-    <div><i class="ph ph-compass-tool" aria-hidden="true"></i><h3>Creatividad</h3><p>Diseñamos a partir de tu terreno, tu presupuesto y tu forma de vivir.</p></div>
-    <div><i class="ph ph-hard-hat" aria-hidden="true"></i><h3>Actitud</h3><p>Te escuchamos, te respondemos y buscamos soluciones cuando la obra presenta un imprevisto.</p></div>
+    <div><img src="calidad.webp" alt="Fachada ondulada de láminas de cobre iluminada al atardecer" width="1600" height="1000" loading="lazy" decoding="async"><h3>Calidad</h3><p>Cuidamos los materiales y cada detalle de la obra, desde la estructura hasta el último acabado.</p></div>
+    <div><img src="seriedad.webp" alt="Pasaje de pórticos de concreto con líneas de luz y una persona al fondo" width="1300" height="1100" loading="lazy" decoding="async"><h3>Seriedad</h3><p>Alcance, precio y tiempos claros por escrito antes de empezar.</p></div>
+    <div><img src="creatividad.webp" alt="Pabellón en forma de anillo con marcos que giran sobre el agua" width="1300" height="1100" loading="lazy" decoding="async"><h3>Creatividad</h3><p>Diseñamos a partir de tu terreno, tu presupuesto y tu forma de vivir.</p></div>
+    <div><img src="actitud.webp" alt="Equipo de obra frente a una torre en construcción con grúa" width="1600" height="1000" loading="lazy" decoding="async"><h3>Actitud</h3><p>Te escuchamos, te respondemos y buscamos soluciones cuando la obra presenta un imprevisto.</p></div>
   </div>
 </section>
 <section class="follow" id="seguimiento">
@@ -178,7 +180,7 @@ footer p{max-width:60ch;color:var(--soft);font-size:16px}
   <li><i class="ph ph-ruler" aria-hidden="true"></i><b>Conocen el terreno o el espacio</b><span>La visita confirma lo que un cotizador no puede ver: suelo, accesos y normas del lugar.</span></li>
   <li><i class="ph ph-file-text" aria-hidden="true"></i><b>Recibes la propuesta definitiva</b><span>Con alcance, precio y tiempos por escrito antes de empezar.</span></li></ol>
 </section>
-<footer><p>Página de demostración. Los precios y los horarios son ejemplos; los definitivos los define Sebastián.</p><a class="btn go" href="#quote">Cotizar</a></footer>
+<footer><p>Página de demostración. Los precios y los horarios son ejemplos; los definitivos los define Sebastián. Las imágenes son ilustraciones, no obras construidas.</p><a class="btn go" href="#quote">Cotizar</a></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
 <script>
 {

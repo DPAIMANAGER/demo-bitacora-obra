@@ -72,6 +72,16 @@ details{border-top:1px solid var(--line);padding-top:16px}summary{cursor:pointer
 dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;margin:12px 0 0}dd{margin:0;font-variant-numeric:tabular-nums}
 #done{gap:22px}#done .big{font-size:24px;font-weight:300;line-height:1.3}
 
+/* por qué nosotros */
+.why{max-width:1240px;margin:auto;padding:110px clamp(16px,3.4vw,52px) 0;display:grid;gap:40px}
+.vals{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+.vals>div{grid-column:span 5;min-height:250px;padding:clamp(22px,2.6vw,36px);border-radius:var(--r);background:var(--up);display:flex;flex-direction:column;gap:10px}
+.vals>:nth-child(1),.vals>:nth-child(4){grid-column:span 7}
+.vals>:nth-child(1){background:var(--glow);color:var(--on)}
+.vals>:nth-child(4){background:linear-gradient(200deg,#2b5560,#17323a)}
+.vals .ph{font-size:34px;margin-bottom:auto}
+.vals h3{font-size:clamp(34px,4vw,54px);font-weight:300;line-height:1.1;letter-spacing:-.02em}
+.vals p{font-size:18px;max-width:42ch;text-wrap:pretty}
 /* resto */
 .follow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,7vw,110px);align-items:center;max-width:1240px;margin:auto;padding:110px clamp(16px,3.4vw,52px)}
 .follow>div{display:grid;gap:22px;justify-items:start}.follow p{font-size:20px;max-width:44ch;color:var(--soft)}
@@ -85,7 +95,7 @@ footer{border-top:1px solid var(--line);padding:30px clamp(16px,3.4vw,52px) 40px
 footer p{max-width:60ch;color:var(--soft);font-size:16px}
 
 @media(max-width:899px){
- html{scroll-padding-top:calc(46svh + 14px)}#seguimiento{scroll-margin-top:-46svh}
+ html{scroll-padding-top:calc(46svh + 14px)}:is(#porque,#seguimiento){scroll-margin-top:-46svh}
  nav{height:60px}nav div{display:none}
  #stage{display:flex;flex-direction:column}
  .col{width:auto;margin:0;padding-inline:16px}
@@ -94,6 +104,7 @@ footer p{max-width:60ch;color:var(--soft);font-size:16px}
  #scene{order:2;height:46svh;z-index:2;align-self:stretch}
  #price{bottom:12px}#scene::after{content:'';position:absolute;inset:auto 0 0;height:96px;background:linear-gradient(transparent,#0f1d21e6);pointer-events:none}
  #quote{order:3;padding:0 0 20px}.panel{border-width:0 0 1px;margin:0;padding:28px 16px;background:var(--bg)}
+ .why{padding-top:70px;gap:28px}.vals>div:nth-child(n){grid-column:1/-1;min-height:200px}
  .follow{grid-template-columns:minmax(0,1fr);padding-block:70px}.follow img{width:min(76%,300px)}
  .after{padding-bottom:80px}.after li:nth-child(n){margin-left:0}
 }
@@ -108,7 +119,7 @@ footer p{max-width:60ch;color:var(--soft);font-size:16px}
 </head>
 <body>
 <div id="stage">
-  <nav aria-label="Principal"><b>Sebastián Arquitecto</b><div><a href="#quote">Cotizador</a><a href="#seguimiento">Seguimiento de obra</a></div></nav>
+  <nav aria-label="Principal"><b>Sebastián Arquitecto</b><div><a href="#quote">Cotizador</a><a href="#porque">Por qué nosotros</a><a href="#seguimiento">Seguimiento de obra</a></div></nav>
   <div id="scene"><canvas id="esc" role="img" aria-label="Modelo en 3D del proyecto que estás cotizando"></canvas>
     <div id="price" aria-live="polite"><small id="pl"></small><p id="pv"></p><small id="ps"></small></div></div>
   <header id="hero" class="col">
@@ -148,6 +159,14 @@ footer p{max-width:60ch;color:var(--soft);font-size:16px}
     <div class="panel" id="done" tabindex="-1" hidden></div>
   </main>
 </div>
+<section class="why" id="porque"><h2>Por qué construir con nosotros</h2>
+  <div class="vals">
+    <div><i class="ph ph-seal-check" aria-hidden="true"></i><h3>Calidad</h3><p>Cuidamos los materiales y cada detalle de la obra, desde la estructura hasta el último acabado.</p></div>
+    <div><i class="ph ph-handshake" aria-hidden="true"></i><h3>Seriedad</h3><p>Alcance, precio y tiempos claros por escrito antes de empezar.</p></div>
+    <div><i class="ph ph-compass-tool" aria-hidden="true"></i><h3>Creatividad</h3><p>Diseñamos a partir de tu terreno, tu presupuesto y tu forma de vivir.</p></div>
+    <div><i class="ph ph-hard-hat" aria-hidden="true"></i><h3>Actitud</h3><p>Te escuchamos, te respondemos y buscamos soluciones cuando la obra presenta un imprevisto.</p></div>
+  </div>
+</section>
 <section class="follow" id="seguimiento">
   <div><h2>Sigue tu obra desde el celular</h2>
   <p>Cuando empieza la construcción, entras a la bitácora y ves los gastos y los materiales por llegar que Sebastián comparte contigo.</p>

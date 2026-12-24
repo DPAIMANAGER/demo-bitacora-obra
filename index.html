@@ -6,7 +6,7 @@
 <title>Demo bitácora de obra</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#12303a">
-<meta name="claude:search" content="Demo de una bitácora de obra para arquitectos, con datos inventados. Un edificio en 3D al atardecer muestra la semana: cada piso es un día y se ilumina según el gasto. La persona habla o escribe una novedad, confirma cómo quedó clasificada, hace preguntas, genera comprobantes de préstamos y cambia entre la vista del arquitecto, la esposa y el dueño. También: diario de obra, control de gastos de construcción.">
+<meta name="claude:search" content="Demo de una bitácora de obra para arquitectos, con datos inventados. Un edificio en 3D al atardecer muestra la semana: cada piso es un día y se ilumina según el gasto. La persona habla o escribe una novedad y queda guardada y clasificada sola, con opción de corregir o deshacer; hace preguntas, genera comprobantes de préstamos y cambia entre la vista del arquitecto, la esposa y el dueño. También: diario de obra, control de gastos de construcción.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
@@ -60,7 +60,16 @@ main{padding:30px 16px 40px;max-width:680px;margin:auto}
 .cols{display:grid;gap:40px}
 section{display:grid;gap:14px;align-content:start}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}
-#say{min-height:104px;resize:vertical;font-size:20px;line-height:1.35;padding:14px}
+.say{position:relative}
+#say{display:block;min-height:84px;resize:none;font-size:20px;line-height:1.35;padding:14px 72px 14px 14px}
+#reg{position:absolute;right:10px;bottom:10px;width:50px;height:50px;padding:0;display:grid;place-items:center}
+.prev{display:grid;gap:6px}
+.prev p{display:flex;gap:10px;align-items:center;font-size:17px}.prev .ph{color:var(--glow)}.prev b{margin-left:auto;white-space:nowrap}.prev em{font-style:normal;color:var(--soft)}
+.ok li{background:var(--up)}.ok .amt{font-size:22px;font-weight:400}
+.ask{font-size:28px;font-weight:300;line-height:1.15}.ask+small{margin-top:-8px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.cat{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center}.cat .ph{color:var(--glow)}
+.cat i.bar{grid-column:1/-1;height:3px;background:var(--glow);display:block}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:2px 16px}
 .chips button{flex:none;font-weight:400;font-size:16px;color:var(--soft)}
 ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -132,12 +141,13 @@ dialog::backdrop{background:#071013c9}
 <main>
   <div id="t-dia" class="cols">
     <section id="cap">
-      <h2><label for="say" style="font:inherit;color:inherit">¿Qué pasó en la obra?</label></h2>
-      <textarea id="say" placeholder="Le presté 200 mil a Juan y no llegó el acero"></textarea>
-      <div class="row"><button class="go" id="reg">Registrar</button><small>O toca el micrófono y cuéntalo.</small></div>
+      <h2><label for="say" style="font:inherit;color:inherit">Cuéntame qué pasó</label></h2>
+      <div class="say"><textarea id="say" rows="2" enterkeyhint="send" placeholder="Pagué 90 mil de transporte"></textarea><button class="go" id="reg" aria-label="Registrar"><i class="ph ph-arrow-up"></i></button></div>
+      <div id="prev" class="prev" aria-live="polite"></div>
       <div class="chips" id="ej"></div>
     </section>
     <section><h2 id="dayh"></h2><div id="day"></div></section>
+    <section id="cats"></section>
     <section><h2>Materiales por llegar</h2><div id="pend"></div></section>
   </div>
   <div id="t-preg" hidden><section>
@@ -155,7 +165,7 @@ dialog::backdrop{background:#071013c9}
   </div>
   <div id="t-aj" hidden><section><h2>Qué puede ver cada uno</h2><p>El dueño ve solo su obra y las novedades públicas. Puedes cambiar un registro puntual al tocar Editar.</p><div id="vis"></div><button id="reset" style="justify-self:start">Reiniciar la demo</button></section></div>
 </main>
-<div id="ear" hidden><p id="heard" aria-live="polite">Te escucho</p><div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div id="ear" hidden><p id="heard" aria-live="polite">Te escucho</p><div id="heardp" class="prev"></div><div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 <div id="dock"><nav id="tabs" aria-label="Secciones"></nav><button id="mic" aria-label="Hablar para registrar"><i class="ph ph-microphone"></i></button></div>
 <dialog id="dlg" aria-labelledby="dt"><form id="df" novalidate></form></dialog>
 <div id="toast" role="status" hidden></div>
@@ -172,7 +182,7 @@ const corta=s=>fecha(s,{day:'numeric',month:'short',year:'numeric'});
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const OBRAS=['Casa Los Pinos','Apartamento 502','Local Centro','Cabaña El Lago'],KEYS=['pinos','502','local','cabana'];
-const TIPOS={gasto:'Gasto',prestamo:'Préstamo',abono:'Abono',sobrecosto:'Sobrecosto',pendiente:'Material pendiente'};
+const TIPOS={gasto:'Gasto',prestamo:'Préstamo',abono:'Abono',sobrecosto:'Sobrecosto',pendiente:'Material pendiente',nota:'Nota'};
 const ROLES={arq:'Sebastián',esp:'Esposa',due:'Dueño'};
 const OUT=['gasto','prestamo','sobrecosto'];
 let uid=1;
@@ -184,11 +194,11 @@ r(0,-5,'gasto',380000,'Arena y grava'),r(1,-5,'sobrecosto',210000,'Porcelanato')
 r(0,-4,'gasto',760000,'Alquiler de andamios'),r(0,-4,'pendiente',0,'Ventanas del segundo piso'),
 r(0,-3,'sobrecosto',95000,'Varilla'),r(0,-3,'gasto',540000,'Tubería sanitaria'),r(2,-3,'prestamo',80000,'Préstamo','Wilson'),
 r(0,-2,'gasto',1680000,'Concreto para placa'),r(1,-2,'pendiente',0,'Grifería del baño'),
-r(0,-1,'gasto',310000,'Cable y tomas eléctricas','','Esposa'),r(0,-1,'prestamo',50000,'Préstamo','Juan'),r(3,-1,'gasto',720000,'Teja'),
+r(0,-1,'gasto',310000,'Cable y tomas eléctricas','','Esposa'),r(0,-1,'prestamo',50000,'Préstamo','Juan'),r(0,-1,'nota',0,'El ingeniero revisó la placa y aprobó el vaciado'),r(3,-1,'gasto',720000,'Teja'),
 r(0,0,'gasto',640000,'20 bultos de cemento'),r(0,0,'gasto',85000,'Almuerzos de la cuadrilla'),r(1,0,'gasto',270000,'Estuco')]};
-const S0=()=>({recs:seed(),pub:{gasto:true,prestamo:false,abono:false,sobrecosto:false,pendiente:true},esp:true,rol:'arq',obra:0,tab:'dia',dia:day(0),emp:'Juan',d1:day(-30),d2:day(0),draft:'',log:[]});
-let S,undo=null,drafts=[],editing=false,dl=null,dict=null,listening=false;
-const KEY='bitacora-demo-1';
+const S0=()=>({recs:seed(),pub:{gasto:true,prestamo:false,abono:false,sobrecosto:false,pendiente:true,nota:false},esp:true,rol:'arq',obra:0,tab:'dia',dia:day(0),emp:'Juan',d1:day(-30),d2:day(0),draft:'',log:[]});
+let modo='',S,undo=null,drafts=[],editing=false,dl=null,dict=null,listening=false;
+const KEY='bitacora-demo-2';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 
 /* ---- permisos ---- */
@@ -222,6 +232,9 @@ const RX=[['pendiente',/no (nos |me )?(ha |han )?(llego|llegado|llegaron|trajero
 ['abono',/\bme (pago|devolvio|abono)\b|\babon(o|aron|e)\b|\bdevolvio\b/],
 ['prestamo',/\bpreste\b|\bpresto\b|\bprestamos?\b|\bprestamo\b|\badelante\b|\badelanto\b|\banticipo\b/],
 ['sobrecosto',/mas car|sobrecosto|\bsubio\b|\bsubieron\b|\bde mas\b|por encima|se paso/]];
+const GASTO=/\b(pague|pagamos|pago|compre|compramos|gaste|gastamos|costo|costaron|cobro|cobraron|valio|gasto)\b/;
+const CATS={Transporte:['van',/transporte|flete|acarreo|taxi|gasolina|acpm|peaje|volqueta|parqueadero|envio|domicilio/],'Alimentación':['fork-knife',/almuerzo|desayuno|refrigerio|comida|tinto|cafe|gaseosa|agua para/],Equipos:['wrench',/andamio|alquil|herramienta|taladro|mezcladora|pulidora|equipo|maquina|retro/],'Mano de obra':['hard-hat',/jornal|nomina|salario|sueldo|maestro|ayudante|oficial|cuadrilla|electricista|plomero|pintor|soldador|obrero|mano de obra|^pago a /],'Trámites':['stamp',/licencia|permiso|curaduria|impuesto|poliza|notaria|tramite|plano|copias/],Materiales:['package',/cemento|acero|varilla|arena|ladrillo|bloque|grava|triturado|pintura|baldosa|ceramica|enchape|madera|tuberia|tubo|cable|vidrio|puerta|ventana|concreto|teja|estuco|yeso|drywall|porcelanato|griferia|sanitario|lavamanos|clavo|tornillo|puntilla|pegante|malla|rodillo|bombillo|toma|material/],Otros:['receipt',/^/]};
+const auto=q=>Object.keys(CATS).find(k=>CATS[k][1].test(norm(q))),catDe=x=>x.cat||auto(x.que),esG=x=>x.tipo==='gasto'||x.tipo==='sobrecosto';
 const tipoDe=t=>(RX.find(([,r])=>r.test(norm(t)))||[])[0];
 const MAT=/(cemento|acero|varillas?|arena|ladrillos?|bloques?|grava|triturado|pintura|baldosas?|ceramica|enchape|madera|tuberia|cables?|vidrios?|puertas?|ventanas?|concreto|tejas?|estuco|drywall|porcelanato|griferia|sanitarios?|transporte|almuerzos?|gasolina|andamios?|herramientas?)/;
 const STOP=['el','la','los','las','un','una','mi','cuenta','obra','fin','eso','uno'];
@@ -237,28 +250,42 @@ function material(t){
   if(i>1&&norm(words[i-1])==='de'&&!/^(el|la|los|las|mil|millon|millones|pesos|\$?[\d.,]+k?)$/.test(norm(words[i-2])))a=i-2,a>0&&/^\d+$/.test(words[a-1])&&a--;
   return cap(words.slice(a,i+1).join(' ').replace(/[.,;:]+$/,''));
 }
-const limpia=t=>cap(t.trim().replace(/^(hoy|ayer|anteayer)\s+/i,'').replace(/^(se\s+)?(compr[éeó]|pag(ué|ue|amos|ó)|gast(é|e|amos)|no (ha )?lleg(ó|o|ado|aron)|lleg(ó|o))\s+/iu,'').replace(/^(el|la|los|las|en)\s+/i,'').replace(/\s*(por|de|en)?\s*\$?\d[\d.,]*\s*(mil|millones|millón|millon|k)?(\s+pesos)?[.\s]*$/iu,'').replace(/[.\s]+$/,'')).slice(0,60);
+const limpia=t=>{let x=t.trim().replace(/^(hoy|ayer|anteayer)\s+/i,'').replace(/^(se\s+|le\s+)?(compr[éeó]|compramos|pag(ué|ue|amos|ó)|gast(é|e|amos)|(ya )?no (ha )?lleg(ó|o|ado|aron)|lleg(ó|o))\s+/iu,'')
+  .replace(/\s*\b(por|en|de)?\s*(\$\s?\d[\d.,]*|\d[\d.,]*\s*(mil|millones|millón|millon|k)\b|\d{1,3}([.,]\d{3})+)(\s+\d+\s*mil\b)?(\s+pesos)?/giu,'').replace(/^[\s,]+|[\s,.]+$/g,'').replace(/^(plata|dinero)\s+/i,'').replace(/^(el|la|los|las|en|de|por)\s+/i,'').replace(/^(el|la|los|las)\s+/i,'');
+  return cap(x.replace(/^al\s/i,'Pago al ')).slice(0,60)};
 function entender(txt){
   const bits=txt.split(/(;|\n|\.\s+|,\s+|\s+y\s+)/),seg=[bits[0]];
-  for(let i=1;i<bits.length;i+=2){const L=seg[seg.length-1],R=bits[i+1]||'';
-    const lOk=valor(L)||/pendiente|llego/.test(tipoDe(L)||''),rOk=valor(R)||/pendiente|llego/.test(tipoDe(R)||'');
-    if(lOk&&rOk)seg.push(R);else seg[seg.length-1]=L+bits[i]+R}
+  for(let i=1;i<bits.length;i+=2){const L=seg[seg.length-1],R=bits[i+1]||'',fuerte=/[;.\n]/.test(bits[i]);
+    const pl=x=>/pendiente|llego/.test(tipoDe(x)||''),lOk=valor(L)||pl(L),rOk=valor(R)||pl(R),suelta=x=>!tipoDe(x)&&!GASTO.test(norm(x))&&x.trim().split(/\s+/).length>2;
+    if(lOk&&rOk||fuerte&&(lOk&&suelta(R)||suelta(L)))seg.push(R);else seg[seg.length-1]=L+bits[i]+R}
   let last='';
-  return seg.filter(s=>s.trim()).map(s=>{
-    const n=norm(s),k=KEYS.findIndex(x=>n.includes(x));let t=tipoDe(s)||(last==='prestamo'||last==='abono'?last:'gasto');last=t;
-    const v=t==='pendiente'||t==='llego'?0:valor(s),p=t==='prestamo'||t==='abono';
-    return{tipo:t,valor:v,quien:p?persona(s):'',que:p?TIPOS[t]:t==='pendiente'?limpia(s):material(s)||limpia(s),obra:k<0?S.obra:k,fecha:/\banteayer\b/.test(n)?day(-2):/\bayer\b/.test(n)?day(-1):day(0),vis:'',by:ROLES[S.rol],ok:false,texto:s.trim()}});
+  return seg.filter(x=>x.trim()).map(x=>{
+    const n=norm(x),k=KEYS.findIndex(y=>n.includes(y)),v=valor(x),g=GASTO.test(n);
+    let t=tipoDe(x)||(g?'gasto':v&&(last==='prestamo'||last==='abono')?last:v?'gasto':'nota');
+    if(t==='llego'&&v)t='gasto';last=t;
+    const p=t==='prestamo'||t==='abono',dinero=p||t==='gasto'||t==='sobrecosto';
+    const aQuien=t==='gasto'&&/\ble (pague|pagamos|di)\b/.test(n)?persona(x):'';
+    const w=dinero&&!v?(n.match(/\b(\d{1,3})\b/)||[])[1]:0;
+    return{tipo:t,valor:dinero?v:0,sug:w>=5?w*1000:0,quien:p?persona(x):'',que:p?TIPOS[t]:t==='nota'?cap(x.trim()).replace(/[.\s]+$/,'').slice(0,160):aQuien?'Pago a '+aQuien:t==='pendiente'?limpia(x):(material(x)||limpia(x)),cat:'',obra:k<0?S.obra:k,fecha:/\banteayer\b/.test(n)?day(-2):/\bayer\b/.test(n)?day(-1):day(0),vis:'',by:ROLES[S.rol],ok:false,texto:x.trim()}});
 }
+/* lo que falta saber de un registro */
+const falta=d=>/prestamo|abono/.test(d.tipo)&&!d.quien?'quien':/nota|pendiente|llego/.test(d.tipo)?(d.que?'':'que'):!d.que?'que':!d.valor?'valor':'';
+const titulo=d=>d.quien?`${d.tipo==='abono'?'Abono de':'Préstamo a'} ${d.quien}`:d.que;
+const icono=d=>d.tipo==='gasto'?CATS[catDe(d)][0]:ICO[d.tipo]||'check-circle';
+const clase=d=>d.tipo==='gasto'?catDe(d):d.tipo==='sobrecosto'?`Sobrecosto en ${catDe(d).toLowerCase()}`:TIPOS[d.tipo]||'Material recibido';
+function vista(t){return t.trim().length<4?'':entender(t).map(d=>`<p>${ic(icono(d))}<span>${d.quien?esc(titulo(d)):`${esc(clase(d))}${d.tipo==='nota'||d.que===clase(d)||d.que===TIPOS[d.tipo]?'':` <em>${esc(d.que)}</em>`}`}</span>${d.valor?`<b>${money(d.valor)}</b>`:''}</p>`).join('')}
 
-/* ---- formulario de confirmación ---- */
+/* ---- corregir ---- */
 const opts=(o,v)=>Object.entries(o).map(([k,n])=>`<option value="${k}"${String(v)===k?' selected':''}>${esc(n)}</option>`).join('');
 function dialogo(){
+  modo='form';
   $('df').innerHTML=`<h2 id="dt">${editing?'Editar registro':drafts.length>1?`Entendí ${drafts.length} novedades`:'Esto fue lo que entendí'}</h2>`+drafts.map((d,i)=>{
     const p=d.tipo==='prestamo'||d.tipo==='abono',f=(k,l,h,c='')=>`<label class="${c}" for="f${i}-${k}">${l}${h}</label>`;
     return`<fieldset>${d.texto?`<p class="full">«${esc(d.texto)}»</p>`:''}
     ${f('tipo','Tipo',`<select id="f${i}-tipo">${opts(TIPOS,d.tipo)}</select>`)}
-    ${d.tipo==='pendiente'?'':f('valor','Valor',`<input id="f${i}-valor" inputmode="numeric" value="${d.valor?d.valor.toLocaleString('es-CO'):''}">`)}
+    ${/pendiente|nota/.test(d.tipo)?'':f('valor','Valor',`<input id="f${i}-valor" inputmode="numeric" value="${d.valor?d.valor.toLocaleString('es-CO'):''}">`)}
     ${p?f('quien','Empleado',`<input id="f${i}-quien" value="${esc(d.quien)}">`):f('que','Concepto',`<input id="f${i}-que" value="${esc(d.que)}">`,d.tipo==='pendiente'?'':'full')}
+    ${esG(d)?f('cat','Categoría',`<select id="f${i}-cat">${opts(Object.fromEntries(Object.keys(CATS).map(k=>[k,k])),catDe(d))}</select>`,'full'):''}
     ${f('obra','Obra',`<select id="f${i}-obra">${opts(OBRAS,d.obra)}</select>`)}
     ${f('fecha','Fecha',`<input type="date" id="f${i}-fecha" value="${d.fecha}">`)}
     ${S.rol==='arq'?f('vis','Quién lo ve',`<select id="f${i}-vis">${opts({'':`Según el tipo (${S.pub[d.tipo]?'público':'privado'})`,pub:'Público',priv:'Privado'},d.vis)}</select>`,'full'):''}
@@ -266,37 +293,66 @@ function dialogo(){
   `<div class="row sp"><button type="button" class="txt" data-x>${editing?'Cancelar':'Descartar'}</button><span class="row">${editing?'<button type="button" data-del>Eliminar</button>':''}<button class="go">Guardar</button></span></div>`;
   if(!$('dlg').open)$('dlg').showModal();
 }
-const lee=()=>drafts.forEach((d,i)=>{for(const k of['tipo','quien','que','obra','fecha','vis','valor']){const e=$(`f${i}-${k}`);if(!e)continue;d[k]=k==='obra'?+e.value:k==='valor'?(valor(e.value)||+e.value.replace(/\D/g,'')||0):e.value.trim()}});
+const lee=()=>drafts.forEach((d,i)=>{for(const k of['tipo','quien','que','cat','obra','fecha','vis','valor']){const e=$(`f${i}-${k}`);if(!e)continue;d[k]=k==='obra'?+e.value:k==='valor'?(valor(e.value)||+e.value.replace(/\D/g,'')||0):e.value.trim()}});
 $('df').addEventListener('change',e=>{if(e.target.id.endsWith('-tipo')){lee();const i=+e.target.id.slice(1).split('-')[0],d=drafts[i];if(d.tipo==='prestamo'||d.tipo==='abono')d.que=TIPOS[d.tipo];dialogo();$(e.target.id).focus()}});
 $('df').addEventListener('click',e=>{if(e.target.closest('[data-x]'))$('dlg').close();if(e.target.closest('[data-del]')){foto();S.recs=S.recs.filter(r=>r.id!==drafts[0].id);$('dlg').close();aviso('Registro eliminado',true);pinta()}});
-$('df').addEventListener('submit',e=>{e.preventDefault();lee();let bad=null;
-  drafts.forEach((d,i)=>{const m=d.tipo!=='pendiente'&&!d.valor?['valor','Falta el valor. Escríbelo, por ejemplo 200.000.']:/prestamo|abono/.test(d.tipo)&&!d.quien?['quien','Falta el nombre del empleado.']:!/prestamo|abono/.test(d.tipo)&&!d.que?['que','Falta el concepto.']:!d.fecha?['fecha','Falta la fecha.']:0;
+$('df').addEventListener('submit',e=>{e.preventDefault();if(modo==='ok')return $('dlg').close();if(modo==='ask')return contesta($('resp').value);lee();let bad=null;
+  drafts.forEach((d,i)=>{const m=!/pendiente|nota/.test(d.tipo)&&!d.valor?['valor','Falta el valor. Escríbelo, por ejemplo 200.000.']:/prestamo|abono/.test(d.tipo)&&!d.quien?['quien','Falta el nombre del empleado.']:!/prestamo|abono/.test(d.tipo)&&!d.que?['que','Falta el concepto.']:!d.fecha?['fecha','Falta la fecha.']:0;
     const x=$(`f${i}-err`);x.hidden=!m;if(m){x.textContent=m[1];bad??=$(`f${i}-${m[0]}`)}});
   if(bad)return bad.focus();
   foto();
-  for(const d of drafts){delete d.texto;if(/prestamo|abono/.test(d.tipo)){d.quien=gente().find(g=>norm(g)===norm(d.quien))||cap(d.quien);d.que=TIPOS[d.tipo]}else d.quien='';if(d.tipo==='pendiente')d.valor=0;
+  for(const d of drafts){delete d.texto;if(/prestamo|abono/.test(d.tipo)){d.quien=gente().find(g=>norm(g)===norm(d.quien))||cap(d.quien);d.que=TIPOS[d.tipo]}else d.quien='';if(/pendiente|nota/.test(d.tipo))d.valor=0;
     if(editing)S.recs=S.recs.map(r=>r.id===d.id?d:r);else{d.id=uid++;S.recs.push(d)}}
   const l=drafts[drafts.length-1];if(S.rol!=='due'){S.obra=l.obra;if(l.fecha<=day(0))S.dia=l.fecha}
   if(!editing){S.draft='';$('say').value=''}
   $('dlg').close();aviso(editing?'Cambio guardado':drafts.length>1?`${drafts.length} novedades guardadas`:'Novedad guardada',true);pinta();window.Edificio?.pulso(semana.sel)});
 const foto=()=>undo=JSON.stringify(S.recs);
 let tt;function aviso(m,u){$('toast').innerHTML=`<span>${esc(m)}</span>${u?'<button id="undo">Deshacer</button>':''}`;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000);if(u)$('undo').onclick=()=>{S.recs=JSON.parse(undo);$('toast').hidden=true;pinta()}}
+const alto=()=>{const e=$('say');e.style.height='auto';e.style.height=Math.min(e.scrollHeight+2,220)+'px'};
+let recibidos=[];
 function registrar(){
   const t=$('say').value.trim();if(!t){$('say').focus();return}
   if(listening){dict.stop();if(dict.auto)return}
-  const all=entender(t),lleg=all.filter(d=>d.tipo==='llego');drafts=all.filter(d=>d.tipo!=='llego');editing=false;let hecho=[];
-  if(lleg.length)foto();
-  for(const d of lleg){const m=norm((d.texto.match(/\p{L}+/gu)||[]).find(w=>MAT.test(norm(w)))||d.que);
-    const p=ver().find(r=>r.tipo==='pendiente'&&!r.ok&&norm(r.que).includes(m.replace(/s$/,''))&&edita(r));if(p){p.ok=day(0);hecho.push(p.que)}}
-  if(hecho.length)aviso(`Marcado como recibido: ${hecho.join(', ')}`,true);
-  else if(lleg.length)aviso('No encontré ese material entre los que faltan por llegar.');
-  if(drafts.length)dialogo();else if(hecho.length){S.draft='';$('say').value=''}
-  pinta();
+  editing=false;recibidos=[];drafts=[];
+  for(const d of entender(t)){
+    if(d.tipo!=='llego'){drafts.push(d);continue}
+    const m=norm((d.texto.match(/\p{L}+/gu)||[]).find(w=>MAT.test(norm(w)))||d.que).replace(/s$/,'');
+    const p=m&&ver().find(x=>x.tipo==='pendiente'&&!x.ok&&norm(x.que).includes(m)&&edita(x));
+    if(p)recibidos.push(p.id);else drafts.push({...d,tipo:'nota',que:cap(d.texto).slice(0,160)})}
+  sigue();
 }
+/* pregunta solo lo que falta; si no falta nada, guarda */
+function sigue(){
+  const d=drafts.find(falta);if(!d)return guardar();
+  const k=falta(d),n=d.que&&d.que!==TIPOS[d.tipo]?d.que.toLowerCase():'';modo='ask';
+  const q=k==='quien'?(d.tipo==='abono'?'¿Quién te pagó?':'¿A quién le prestaste?'):k==='que'?'¿En qué fue?':d.tipo==='prestamo'?`¿Cuánto le prestaste a ${d.quien}?`:d.tipo==='abono'?`¿Cuánto te pagó ${d.quien}?`:d.tipo==='sobrecosto'?`¿Cuánto más se pagó por ${n}?`:`¿Cuánto fue en ${n}?`;
+  const op=k==='quien'?gente():k==='que'?Object.keys(CATS).slice(0,-1):[...new Set([d.sug,50000,100000,200000,500000].filter(Boolean))].map(money);
+  $('df').innerHTML=`<p class="ask" id="dt">${esc(q)}</p><small>«${esc(d.texto)}»</small><div class="pick">${op.map(o=>`<button type="button" data-chip="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="say"><input id="resp" ${k==='valor'?'inputmode="text" placeholder="200 mil"':''} aria-labelledby="dt" autocomplete="off" enterkeyhint="done"></div><p class="err" id="rerr" hidden></p><div class="row sp"><button type="button" class="txt" data-x>Cancelar</button><button class="go">Seguir</button></div>`;
+  if(!$('dlg').open)$('dlg').showModal();
+}
+function contesta(x){
+  const d=drafts.find(falta),k=falta(d);x=x.trim();
+  if(k==='valor'){let v=valor(x)||+x.replace(/\D/g,'')||0;if(v>0&&v<1000)v*=1000;if(!v){$('rerr').hidden=false;$('rerr').textContent='Escribe un valor, por ejemplo 200 mil.';return $('resp').focus()}d.valor=v}
+  else{if(!x){$('rerr').hidden=false;$('rerr').textContent='Escríbelo o elige una opción.';return $('resp').focus()}d[k]=cap(x)}
+  sigue();
+}
+function guardar(){
+  foto();const nuevos=[];
+  for(const d of drafts){delete d.texto;delete d.sug;if(d.quien)d.quien=gente().find(g=>norm(g)===norm(d.quien))||cap(d.quien);d.id=uid++;S.recs.push(d);nuevos.push(d)}
+  for(const x of S.recs)if(recibidos.includes(x.id)){x.ok=day(0);nuevos.push(x)}
+  const l=nuevos[nuevos.length-1];S.obra=l.obra;S.dia=l.ok?day(0):l.fecha;S.draft='';$('say').value='';$('prev').innerHTML='';alto();
+  modo='ok';
+  $('df').innerHTML=`<h2 id="dt">${nuevos.length>1?`Listo, guardé ${nuevos.length}`:'Listo, quedó guardado'}</h2><ul class="ok">${nuevos.map(x=>`<li>${ic(icono(x))}<b>${esc(titulo(x))}</b><span class="amt">${x.valor?money(x.valor):x.ok?'Recibido':''}</span><small>${esc(clase(x))}, ${esc(OBRAS[x.obra])}, ${x.fecha===day(0)||x.ok?'hoy':corta(x.fecha)}</small>${x.ok?'':`<button type="button" class="txt" data-ed="${x.id}">Corregir</button>`}</li>`).join('')}</ul><div class="row sp"><button type="button" class="txt" data-undo>Deshacer</button><button class="go">Listo</button></div>`;
+  if(!$('dlg').open)$('dlg').showModal();
+  pinta();window.Edificio?.pulso(semana.sel);
+}
+$('df').addEventListener('click',e=>{const c=e.target.closest('[data-chip]');if(c)return contesta(c.dataset.chip);
+  if(e.target.closest('[data-undo]')){S.recs=JSON.parse(undo);$('dlg').close();pinta();aviso('Deshecho. No se guardó nada.')}});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 
 /* ---- pintar ---- */
-const ICO={gasto:'receipt',prestamo:'hand-coins',abono:'arrow-u-down-left',sobrecosto:'trend-up',pendiente:'truck'},ic=n=>`<i class="ph ph-${n}" aria-hidden="true"></i>`;
-const fila=(r,o)=>`<li>${ic(ICO[r.tipo])}<b>${esc(r.quien?`${r.que} ${r.tipo==='abono'?'de':'a'} ${r.quien}`:r.que)}</b><span class="amt">${r.tipo==='pendiente'?(r.ok?'Recibido':'Por llegar'):(r.tipo==='abono'?'+':'')+money(r.valor)}</span><small>${o?`${TIPOS[r.tipo]} en ${esc(OBRAS[r.obra])}, ${corta(r.fecha)}`:`${TIPOS[r.tipo]}. Registró ${esc(r.by)}`}${S.rol==='arq'&&!isPub(r)?` ${ic('lock-simple')}Privado`:''}</small>${!o&&edita(r)?`<button class="txt" data-ed="${r.id}">Editar</button>`:''}</li>`;
+const ICO={gasto:'receipt',prestamo:'hand-coins',abono:'arrow-u-down-left',sobrecosto:'trend-up',pendiente:'truck',nota:'note-pencil'},ic=n=>`<i class="ph ph-${n}" aria-hidden="true"></i>`;
+const fila=(r,o)=>`<li>${ic(icono(r))}<b>${esc(r.quien?`${r.que} ${r.tipo==='abono'?'de':'a'} ${r.quien}`:r.que)}</b><span class="amt">${r.tipo==='pendiente'?(r.ok?'Recibido':'Por llegar'):r.tipo==='nota'?'':(r.tipo==='abono'?'+':'')+money(r.valor)}</span><small>${o?`${esc(clase(r))}. ${esc(OBRAS[r.obra])}, ${corta(r.fecha)}`:`${esc(clase(r))}. Registró ${esc(r.by)}`}${S.rol==='arq'&&!isPub(r)?` ${ic('lock-simple')}Privado`:''}</small>${!o&&edita(r)?`<button class="txt" data-ed="${r.id}">Editar</button>`:''}</li>`;
 const lista=(a,v,o)=>a.length?`<ul>${a.map(r=>fila(r,o)).join('')}</ul>`:`<p class="empty">${v}</p>`;
 const suma=a=>a.reduce((s,r)=>s+r.valor,0);
 function saldos(a){const m={};for(const r of a)if(r.quien)m[r.quien]=(m[r.quien]||0)+(r.tipo==='prestamo'?r.valor:-r.valor);return m}
@@ -318,6 +374,8 @@ function pinta(){
   $('cap').hidden=due;
   $('dayh').textContent=S.dia===day(0)?'Hoy':cap(fecha(S.dia));
   $('day').innerHTML=lista(O.filter(r=>r.fecha===S.dia).reverse(),due?'No hay novedades públicas este día.':'Sin novedades este día.');
+  const G={};for(const x of O)if(esG(x)&&D.includes(x.fecha))G[catDe(x)]=(G[catDe(x)]||0)+x.valor;const GE=Object.entries(G).sort((a,b)=>b[1]-a[1]);
+  $('cats').hidden=!GE.length;$('cats').innerHTML=`<h2>En qué se fue la semana</h2>${GE.map(([k,v])=>`<div class="cat">${ic(CATS[k][0])}<span>${k}</span><b>${money(v)}</b><i class="bar" style="width:${v/GE[0][1]*100}%"></i></div>`).join('')}`;
   const P=O.filter(r=>r.tipo==='pendiente'&&!r.ok);
   $('pend').innerHTML=P.length?`<ul>${P.map(r=>`<li>${ic('truck')}<b>${esc(r.que)}</b><span></span><small>Pendiente desde el ${corta(r.fecha)}</small>${edita(r)?`<button class="txt" data-ok="${r.id}">Ya llegó</button>`:''}</li>`).join('')}</ul>`:'<p class="empty">No falta ningún material en esta obra.</p>';
   $('qs').innerHTML=(due?['¿Qué materiales faltan por llegar?','¿Cuánto se gastó esta semana?','¿Cuánto se ha gastado en cemento?','¿Cuánto debe Juan?']:['¿Cuánto me debe Juan?','¿Qué materiales faltan por llegar?','¿Cuánto gasté esta semana en Casa Los Pinos?','¿Qué sobrecostos hubo este mes?']).map(q=>`<button data-q="${esc(q)}">${esc(q)}</button>`).join('');
@@ -351,6 +409,9 @@ function responde(q){
     const s=saldos(L);return p?{t:`${p} debe ${money(s[p])}${per?', contando solo lo registrado'+per:''}${en}.`,r:L}:{t:`Deben ${money(Object.values(s).reduce((a,b)=>a+b,0))} en total${en}: ${Object.entries(s).filter(x=>x[1]).map(([e,v])=>`${e}, ${money(v)}`).join('; ')}.`,r:L}}
   if(/llegar|llegado|pendiente|falta/.test(n)){const x=V.filter(r=>r.tipo==='pendiente'&&!r.ok&&F(r));return{t:x.length?`${x.length===1?'Falta 1 material':`Faltan ${x.length} materiales`} por llegar${en}.`:`No falta ningún material${en}.`,r:x}}
   if(/sobrecosto|mas car/.test(n)){const x=V.filter(r=>r.tipo==='sobrecosto'&&F(r));return{t:x.length?`Los sobrecostos suman ${money(suma(x))}${per}${en}.`:`No hay sobrecostos que puedas consultar${per}${en}.`,r:x}}
+  if(/que paso|que ha pasado|novedades|notas?\b/.test(n)){const x=V.filter(y=>per?F(y):y.fecha===hoy);return{t:x.length?`${x.length===1?'Hay 1 novedad':`Hay ${x.length} novedades`}${per||' hoy'}${en}.`:`No hay novedades${per||' hoy'}${en}.`,r:x}}
+  const cq=Object.keys(CATS).find(c=>c!=='Otros'&&n.includes(norm(c)));
+  if(cq){const x=V.filter(y=>esG(y)&&catDe(y)===cq&&F(y));return{t:`El gasto en ${cq.toLowerCase()}${per}${en} suma ${money(suma(x))}.`,r:x}}
   const m=n.match(MAT);
   if(/gast|cuanto|costo|salio|compr/.test(n)||m){const x=V.filter(r=>(r.tipo==='gasto'||r.tipo==='sobrecosto')&&F(r)&&(!m||norm(r.que).includes(m[1].replace(/s$/,''))));return{t:x.length?`El gasto${m?' en '+m[1]:''}${per}${en} suma ${money(suma(x))}, sin contar préstamos.`:`No encontré gastos${m?' en '+m[1]:''}${per}${en}.`,r:x}}
   return{t:'En esta demo puedo responder sobre gastos, préstamos, sobrecostos y materiales por llegar. En el sistema real podrás preguntar con tus propias palabras.',r:[]};
@@ -358,7 +419,7 @@ function responde(q){
 const pregunta=q=>{q=q.trim();if(!q)return;S.log.push({q,rol:S.rol});S.log=S.log.slice(-12);$('ask').value='';pinta()};
 
 /* ---- eventos ---- */
-$('ej').innerHTML=['Le presté 200 mil a Juan','El cemento salió 150 mil más caro','No llegó el acero','Pagué 90 mil de transporte y le presté 50 mil a Pedro'].map(x=>`<button data-j="${x}">${x}</button>`).join('');
+$('ej').innerHTML=['Pagué 90 mil de transporte y le presté 50 mil a Pedro','Le presté 200 a Juan','No llegó el acero','El cemento salió 150 mil más caro','Vino el ingeniero a revisar las columnas'].map(x=>`<button data-j="${x}">${x}</button>`).join('');
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;let hit=true;
   if(d.r){S.rol=d.r;S.dia=day(0);$('toast').hidden=true}else if(d.t)S.tab=d.t;else if(d.d)S.dia=d.d;else if(d.j){$('say').value=S.draft=d.j;return registrar()}
   else if(d.q)return pregunta(d.q);else if(d.e)S.emp=d.e;
@@ -368,24 +429,24 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else hit=false;
   if(hit){pinta();const a=Object.keys(d)[0],f=a&&document.querySelector(`button[data-${a}="${CSS.escape(d[a])}"]`);f?.focus({preventScroll:true})}});
 $('reg').onclick=registrar;
-$('say').addEventListener('input',()=>{S.draft=$('say').value;save()});
-$('say').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))registrar()});
+$('say').addEventListener('input',()=>{S.draft=$('say').value;$('prev').innerHTML=vista(S.draft);alto();save()});
+$('say').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();registrar()}});
 $('askf').addEventListener('submit',e=>{e.preventDefault();pregunta($('ask').value)});
 $('obra').onchange=e=>{S.obra=+e.target.value;pinta()};
 $('d1').onchange=$('d2').onchange=e=>{if(e.target.value){S[e.target.id]=e.target.value;if(S.d1>S.d2)S[e.target.id==='d1'?'d2':'d1']=e.target.value}e.target.blur();pinta()};
 $('reset').onclick=()=>{S=S0();$('say').value='';pinta();aviso('La demo volvió a su estado inicial')};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(texto().join('\n'));aviso('Copiado. Pégalo en WhatsApp.')}catch{aviso('No se pudo copiar. Selecciona el texto del comprobante.')}};
 $('pdf').onclick=async()=>{try{const d=new jspdf.jsPDF({unit:'mm',format:'a5'});d.setFontSize(12);texto().forEach((l,i)=>{d.setFontSize(i?11:17);d.text(l,14,20+i*8)});await dl.save({filename:`prestamos-${norm(S.emp)}.pdf`,data:d.output('blob')})}catch{aviso('No se descargó el PDF. Puedes copiar el texto.')}};
-const oye=l=>{listening=l;$('mic').innerHTML=ic(l?'stop':'microphone');$('mic').setAttribute('aria-label',l?'Terminar de hablar':'Hablar para registrar');$('ear').hidden=!l;if(l)$('heard').textContent='Te escucho'};
-const dicho=t=>{$('say').value=S.draft=t.replace(/\s+/g,' ').trim();$('heard').textContent=$('say').value||'Te escucho'};
+const oye=l=>{listening=l;$('mic').innerHTML=ic(l?'stop':'microphone');$('mic').setAttribute('aria-label',l?'Terminar de hablar':'Hablar para registrar');$('ear').hidden=!l;if(l){$('heard').textContent='Te escucho';$('heardp').innerHTML=''}};
+const dicho=t=>{$('say').value=S.draft=t.replace(/\s+/g,' ').trim();$('heard').textContent=$('say').value||'Te escucho';$('heardp').innerHTML=vista($('say').value)};
 $('mic').onclick=()=>{
   if(listening)return dict.stop();
   if(S.tab!=='dia'){S.tab='dia';pinta()}
   const no=()=>{oye(false);$('say').focus();aviso('Aquí no hay micrófono disponible. Usa el de tu teclado.')};
-  if(!dict)return no();$('say').value='';dict.start().catch(no)};
+  if(!dict)return no();$('say').value='';$('prev').innerHTML='';dict.start().catch(no)};
 function arranca(x){
   S=S0();let o=x?.recs?x:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
-  if(o?.recs)S={...S,...o};uid=Math.max(0,...S.recs.map(r=>r.id))+1;S.dia=day(0);$('say').value=S.draft||'';pinta();
+  if(o?.recs)S={...S,...o,pub:{...S.pub,...o.pub}};uid=Math.max(0,...S.recs.map(r=>r.id))+1;S.dia=day(0);$('say').value=S.draft||'';$('prev').innerHTML=vista(S.draft||'');pinta();
 }
 const h=window.claude?.hot;h?.snapshot?.(()=>S);
 h?.ready?h.ready(arranca):arranca(h?.data);

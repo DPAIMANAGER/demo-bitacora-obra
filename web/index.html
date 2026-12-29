@@ -11,11 +11,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <style>
-:root{color-scheme:dark;--bg:#0f1d21;--up:#18292e;--ink:#eff4f3;--soft:#b4c6c7;--line:#3b5258;--glow:#ffab8a;--on:#231410;--r:3px}
+:root{--paso:calc(49px + env(safe-area-inset-top,0px));color-scheme:dark;--bg:#0f1d21;--up:#18292e;--ink:#eff4f3;--soft:#b4c6c7;--line:#3b5258;--glow:#ffab8a;--on:#231410;--r:3px}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{background:var(--bg);scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Jost,"Century Gothic",Futura,sans-serif;overflow-x:clip}
+html{background:var(--bg);scroll-behavior:smooth;scroll-padding-top:var(--paso)}
+/* paso entre la app y la página web */
+#paso{position:fixed;z-index:9;inset:0 0 auto;height:var(--paso);padding:env(safe-area-inset-top,0px) 10px 0;display:flex;gap:6px;align-items:center;justify-content:center;background:#0b171b;border-bottom:1px solid var(--line)}
+#paso span{color:var(--soft);font-size:14px;margin-right:4px}
+#paso a{flex:1 1 0;max-width:200px;min-height:40px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:var(--r);color:var(--ink);text-decoration:none;font-size:16px;font-weight:500;white-space:nowrap}
+#paso .ph{font-size:20px}#paso [aria-current]{background:var(--ink);color:#12303a}
+body{margin:0;padding-top:var(--paso);background:var(--bg);color:var(--ink);font:400 17px/1.5 Jost,"Century Gothic",Futura,sans-serif;overflow-x:clip}
 h1,h2,h3,p,fieldset,legend{margin:0;padding:0;border:0}
 h1{font-size:clamp(38px,4.6vw,64px);font-weight:300;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
 h2{font-size:clamp(30px,3.6vw,46px);font-weight:300;line-height:1.1;letter-spacing:-.015em;text-wrap:balance}
@@ -34,17 +39,17 @@ label input:focus-visible{outline:0}
 
 /* escenario: la casa queda fija mientras se cotiza. Capas: escena 0, contenido 1, precio 2, menú 3 */
 #stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr)}
-nav{position:absolute;z-index:3;inset:0 0 auto;height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,3.4vw,52px)}
-nav b{font-size:20px;font-weight:500}
-nav div{display:flex;gap:28px}nav div a{text-decoration:none;padding:12px 0}nav div a:hover{color:var(--glow)}
-#scene{position:sticky;top:0;height:100dvh;grid-area:1/1/3/2;align-self:start;overflow:hidden;background:linear-gradient(#12303a,#2b5560 45%,#d9957b 66%,#0f1d21 67%)}
+#nav{position:absolute;z-index:3;inset:0 0 auto;height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,3.4vw,52px)}
+#nav b{font-size:20px;font-weight:500}
+#nav div{display:flex;gap:28px}#nav div a{text-decoration:none;padding:12px 0}#nav div a:hover{color:var(--glow)}
+#scene{position:sticky;top:var(--paso);height:calc(100dvh - var(--paso));grid-area:1/1/3/2;align-self:start;overflow:hidden;background:linear-gradient(#12303a,#2b5560 45%,#d9957b 66%,#0f1d21 67%)}
 #esc{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}#esc:active{cursor:grabbing}
 #price{position:absolute;z-index:2;left:clamp(16px,3.4vw,52px);bottom:34px;pointer-events:none}
 #price p{font-size:clamp(32px,4.2vw,58px);font-weight:300;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 #price small{color:#d9e5e5;display:block}
 .col{position:relative;z-index:1;margin-left:auto;width:min(48vw,620px);padding-right:clamp(16px,3.4vw,52px);pointer-events:none}
 .col>*{pointer-events:auto}
-#hero{grid-area:1/1;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:22px;padding-top:72px}
+#hero{grid-area:1/1;min-height:calc(100dvh - var(--paso));display:flex;flex-direction:column;justify-content:center;gap:22px;padding-top:72px}
 #hero p{font-size:20px;max-width:34ch;color:#dfe9e9;text-wrap:pretty}
 .panel{background:#0f1d21f2;border:1px solid var(--line);border-radius:var(--r);padding:clamp(20px,2.6vw,38px);display:grid;gap:30px;margin-bottom:40px}
 #quote{grid-area:2/1;padding-bottom:60px}
@@ -97,13 +102,13 @@ footer{border-top:1px solid var(--line);padding:30px clamp(16px,3.4vw,52px) 40px
 footer p{max-width:60ch;color:var(--soft);font-size:16px}
 
 @media(max-width:899px){
- html{scroll-padding-top:calc(46svh + 14px)}:is(#porque,#seguimiento){scroll-margin-top:-46svh}
- nav{height:60px}nav div{display:none}
+ html{scroll-padding-top:calc(var(--paso) + 40svh + 14px)}:is(#porque,#seguimiento){scroll-margin-top:-40svh}
+ #nav{height:auto;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding-top:10px}#nav div{gap:0 20px;font-size:15.5px;color:#dfe9e9}#nav div a{padding:9px 0;white-space:nowrap}
  #stage{display:flex;flex-direction:column}
  .col{width:auto;margin:0;padding-inline:16px}
- #hero{order:1;min-height:0;padding:76px 16px 22px;gap:16px;background:#12303a}#hero p{font-size:18px}
+ #hero{order:1;min-height:0;padding:98px 16px 20px;gap:16px;background:#12303a}#hero p{font-size:18px}
  #hero .btn{flex:1 1 auto;padding-inline:14px}
- #scene{order:2;height:46svh;z-index:2;align-self:stretch}
+ #scene{order:2;height:40svh;z-index:2;align-self:stretch}
  #price{bottom:12px}#scene::after{content:'';position:absolute;inset:auto 0 0;height:96px;background:linear-gradient(transparent,#0f1d21e6);pointer-events:none}
  #quote{order:3;padding:0 0 20px}.panel{border-width:0 0 1px;margin:0;padding:28px 16px;background:var(--bg)}
  .why{padding-top:70px;gap:28px}.vals>div:nth-child(n){grid-column:1/-1;min-height:min(112vw,470px)}
@@ -120,8 +125,9 @@ footer p{max-width:60ch;color:var(--soft);font-size:16px}
 </style>
 </head>
 <body>
+<nav id="paso" aria-label="Partes de la demo"><span>Demo</span><a href="../"><i class="ph ph-device-mobile" aria-hidden="true"></i>App de obra</a><a href="./" aria-current="page"><i class="ph ph-globe" aria-hidden="true"></i>Página web</a></nav>
 <div id="stage">
-  <nav aria-label="Principal"><b>Sebastián Arquitecto</b><div><a href="#quote">Cotizador</a><a href="#porque">Por qué nosotros</a><a href="#seguimiento">Seguimiento de obra</a></div></nav>
+  <nav id="nav" aria-label="Principal"><b>Sebastián Arquitecto</b><div><a href="#quote">Cotizador</a><a href="#porque">Por qué nosotros</a><a href="#seguimiento">Seguimiento</a></div></nav>
   <div id="scene"><canvas id="esc" role="img" aria-label="Modelo en 3D del proyecto que estás cotizando"></canvas>
     <div id="price" aria-live="polite"><small id="pl"></small><p id="pv"></p><small id="ps"></small></div></div>
   <header id="hero" class="col">
@@ -173,7 +179,7 @@ footer p{max-width:60ch;color:var(--soft);font-size:16px}
   <div><h2>Sigue tu obra desde el celular</h2>
   <p>Cuando empieza la construcción, entras a la bitácora y ves los gastos y los materiales por llegar que Sebastián comparte contigo.</p>
   <a class="btn" href="../">Ver la bitácora</a></div>
-  <img src="bitacora.jpg" width="476" height="1031" loading="lazy" alt="Bitácora de obra en el celular, con el gasto del día y un edificio en 3D donde cada piso es un día">
+  <img src="bitacora.jpg?2" width="540" height="1096" loading="lazy" alt="Bitácora de obra en el celular, con el gasto del día y un edificio en 3D donde cada piso es un día">
 </section>
 <section class="after"><h2>Después de tu cotización</h2>
   <ol><li><i class="ph ph-phone" aria-hidden="true"></i><b>Sebastián revisa tu proyecto</b><span>Recibe el área, los acabados y el rango que elegiste, así no empiezas de cero.</span></li>
@@ -245,7 +251,7 @@ $('datos').addEventListener('submit',e=>{e.preventDefault();let bad=null;
   const n=s.nombre.split(' ')[0];
   $('done').innerHTML=`<h2>Listo, ${esc(n)}</h2><p class="big">${reu?`Tu reunión quedó para el ${largo(s.para)} a las ${h12(s.hora)}${s.modo==='Videollamada'?', por videollamada':', en el terreno o inmueble'}.`:`Sebastián te llamará al ${esc(s.cel)}.`}</p><p class="soft">${esc(s.cot)}.</p>
   <div class="row">${reu?'<button class="go" id="cal">Guardar en mi calendario</button>':''}<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Mi cotización con Sebastián Arquitecto (demo): '+s.cot+(reu?`. Reunión: ${largo(s.para)}, ${h12(s.hora)}`:'.'))}">Enviar por WhatsApp</a></div>
-  <div class="row"><a href="../">Ver cómo le llega a Sebastián</a><button id="otra">Hacer otra cotización</button></div>`;
+  <div class="row"><a class="btn" href="../#agenda">Ver cómo le llega a Sebastián</a><button id="otra">Hacer otra cotización</button></div>`;
   $('datos').hidden=true;$('done').hidden=false;$('done').focus({preventScroll:true});$('done').scrollIntoView({block:innerWidth<900?'start':'center'});
   if(reu)$('cal').onclick=()=>calendario(s);
   $('otra').onclick=()=>{$('done').hidden=true;$('datos').hidden=false;C.hora='';horas();pinta();$('cot').scrollIntoView()};
